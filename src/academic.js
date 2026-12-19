@@ -1,6 +1,7 @@
 import { pinkBlock, stairEnd, rearStairs } from './west.js'
 import { drop } from './levels.js'
 import {
+  part,
   P,
   PI,
   cos,
@@ -144,34 +145,44 @@ function bridge(x, z, w, levels = 5) {
 export function south() {
   section('South • Hall 1')
   // The rear is a five-storey gallery. Two different wings face each other.
+  part('main', '一号楼 · 正楼')
   gallery(9, 96, PI, 9, 4.9, 5, 11.8, { wide: true })
+  part('east', '中庭东侧楼')
   gallery(45, 61, PI / 2, 14, 4.9, 5, 12.5, { blank: true, hip: false, pink: true })
   section('South • Courtyard west wing')
+  part('west', '中庭坡顶楼')
   gallery(-22.3, 67.64, -PI / 2, 9, 4.41, 4, 10.6, { blank: true, hip: true, roof: '48433c' })
   stairEnd()
   pinkBlock()
   section('South • Rear gallery')
+  part('rear', '后排回廊楼')
   gallery(-37.9, 95.65, PI, 9, 4.79, 5, 11.9, { solid: true, hip: false, col: 'f1eddf' })
   rearStairs()
   section('South • Hall 1')
+  part('link-east', '一号楼东连廊', '设施')
   bridge(35.1, 91, 7.65)
   box(35.27, 93, 0.26, 7.14, 6, 20.55, 'e7ddc9', 'plaster')
   box(35.27, 93, 20.79, 7.4, 6.23, 0.31, 'ada393')
   for (let i = 0; i < 5; i++) windowBay(35.47, 89.92, 1.1 + i * 3.65, 3.49, 2.15, -1, 3)
+  part('link-west', '一号楼西连廊', '设施')
   bridge(-14.48, 88.86, 4.74, 4)
+  part('main', '一号楼 · 正楼')
   box(9, 89.76, 10.98, 17.6, 0.32, 1.74, 'cd8064', 'plaster')
   sign('自主 探究 合作 实践', 9, 89.57, 11.17, 16.58, 1.42, 'f6d082', -1)
+  part('east', '中庭东侧楼')
   // East staircase and raised tiled parapet
   box(45, 27.6, 0.1, 11.3, 6.7, 21.2, 'e3c9a6', 'plaster')
   sign('诚信做人', 44.3, 24.2, 8.76, 1.72, 10, 'ffdf8e', -1, true)
   sign('笃学励志', 46.67, 24.2, 7.35, 1.72, 10, 'ffdf8e', -1, true)
   for (let i = 0; i < 5; i++) for (let a of [40.8, 42]) windowBay(a, 24.19, i * 3.65 + 1.38, 0.51, 1.87, -1, 1)
   for (const x of [-16, 36]) {
+    part(x < 0 ? 'link-west' : 'link-east', x < 0 ? '一号楼西连廊' : '一号楼东连廊', '设施')
     for (let j = 0; j < 5; j++) {
       box(x, 88, 0.31 + j * 3.65, 3.1, 2, 0.18, 'c7c2b4')
       box(x, 88, 1.85 + j * 3.65, 0.9, 0.39, 0.6, '768385')
     }
   }
+  part()
   // The axis from the gate through the garden rock to the gallery.
   rect(9, 55, 0.111, 55.4, 83, 'bcb8ad', 'pave')
   rect(9, 51, 0.131, 20, 78, 'd1cbbf', 'pave')
@@ -234,12 +245,18 @@ function redHall() {
 }
 export function north() {
   section('North • Academic court', drop)
+  part('north-0', '北区正楼')
   gallery(-8, -179, 0, 12, 4.63, 4, 11.5, { col: 'f8f4e8', solid: true })
+  part('north-1', '北区西翼')
   gallery(-36, -163, -PI / 2, 7, 4.5, 4, 10, { col: 'f7f1e6', solid: true })
+  part('north-2', '北区东楼')
   gallery(34, -162, 0, 6, 4.53, 4, 11.3, { col: 'f4eee1', solid: true })
+  part('north-3', '北区东翼')
   gallery(44, -176, PI / 2, 4, 4.51, 4, 9, { col: 'f6f3e8' })
+  part('north-4', '北区弧形楼')
   redHall()
   section('North • Dining hall', drop)
+  part('north-5', '食堂')
   local(68, -67, 0, () => {
     // Covered gallery, two-storey glazing and the rounded bay at the east end.
     const ivory = 'fff9ed',
@@ -307,11 +324,13 @@ export function north() {
     tree(-16.3, 23.82, 6.17, 2.34, false, 0.14)
   })
   // Sports canopies, dormitory-style blocks and parallel courtyards
+  part('north-6', '北区西楼')
   gallery(-132, -162, 0, 10, 4.96, 5, 16, { col: 'e8d8c1', hip: false })
   for (const [x, z, w, d] of [
     [-34, -39, 29, 42],
     [67, -161, 31, 37],
   ]) {
+    part(x < 0 ? 'shed-west' : 'shed-east', x < 0 ? '西侧球棚' : '东侧球棚')
     box(x, z, 0.1, w, d, 0.17, '6f9186')
     for (let i = -1; i <= 1; i += 2)
       for (let j = -2; j <= 2; j++)

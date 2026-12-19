@@ -1,4 +1,21 @@
-import { PI, P, cos, sin, rand, pick, tint, face, box, rod, rect, local, lump, sign, section } from './kit.js'
+import {
+  part,
+  PI,
+  P,
+  cos,
+  sin,
+  rand,
+  pick,
+  tint,
+  face,
+  box,
+  rod,
+  rect,
+  local,
+  lump,
+  sign,
+  section,
+} from './kit.js'
 import { bush, hedge, tree, lamp, palm, ao } from './garden.js'
 import {
   laneHalfWidth,
@@ -51,6 +68,7 @@ function forecourt() {
         box(x + i * 1.37, 39.216, 1.35 + j * 0.12, 1.04 - 0.06 * j, 0.02, 0.036, 'f4e2ce')
     }
   }
+  part('stone', '红字景石与花台', '景观')
   // The rock with red lettering and the inscribed wall share one planting bed.
   local(0, -6.6, 0, () => {
     box(9, 44, 0.14, 15.1, 9.85, 0.23, 'b8987b', 'granite')
@@ -116,6 +134,7 @@ function forecourt() {
 
 function inscription() {
   section('South • Heshan reverse')
+  part('heshan', '鹤山故园石刻', '景观')
   // Face the lower court (+z). The base widens slightly towards the paving.
   const front = stairFoot + 1.26,
     wallH = 2.26
@@ -194,6 +213,7 @@ function inscription() {
 }
 function flankingStairs() {
   section('South • Twin stairs')
+  part('steps', '中庭双侧台阶', '设施')
   const inner = 6.39,
     outer = 18.85,
     width = outer - inner
@@ -273,6 +293,7 @@ function crag(x, z, w, d, h, lean, seed) {
 }
 function pool() {
   section('South • Courtyard pool')
+  part('pool', '中庭水池与假山', '景观')
   local(axis, courtZ, 0, () => {
     // Chamfered stone surround. Only the position relative to the stairs
     // and the presence of a rockery are known. The outline is estimated.

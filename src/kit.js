@@ -18,6 +18,22 @@ export const tint = (color, f) => C(color).map((x) => Math.min(1, x * f))
 export const world = new T.Group()
 world.name = 'Wenchang'
 const batches = new Map()
+let owner = null
+const counters = new Map()
+
+// A part can span many materials. Only complete named objects are editable.
+// Temporarily override the active part when a tree or car is nested in it.
+export function part(id, label, kind = '建筑') {
+  owner = id ? { id, label, kind } : null
+}
+export function instance(type, label, build) {
+  const parent = owner
+  const i = (counters.get(type) || 0) + 1
+  counters.set(type, i)
+  part(type + '-' + i, label + ' ' + i, label)
+  build()
+  owner = parent
+}
 let lot = 'Campus',
   elevation = 0,
   X = 0,
@@ -26,6 +42,7 @@ let lot = 'Campus',
   cs = 1,
   sn = 0
 export function section(n, height = 0) {
+  owner = null
   lot = n
   elevation = height
 }
@@ -44,8 +61,8 @@ export function local(x, z, angle, fn) {
   ;[X, Z, A, cs, sn] = prev
 }
 function batch(k) {
-  const id = lot + ' · ' + k
-  if (!batches.has(id)) batches.set(id, { k, elevation, pos: [], idx: [], rgb: [], uv: [] })
+  const id = (owner ? owner.id : lot) + ' · ' + k
+  if (!batches.has(id)) batches.set(id, { k, owner, elevation, pos: [], idx: [], rgb: [], uv: [] })
   return batches.get(id)
 }
 export function face(a, b, c, d, col, type = 'paint', uv = null, shade = 1) {
@@ -329,7 +346,10 @@ function surface(kind) {
     m.onBeforeCompile = (s) => {
       s.vertexShader =
         'varying vec3 vP;\n' +
-        s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;')
+        s.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nvP=(modelMatrix*vec4(position,1.)).xyz;',
+        )
       s.fragmentShader =
         'varying vec3 vP; float rnd(vec3 v){v=fract(v*.1031);v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}\n' +
         s.fragmentShader.replace(
@@ -347,7 +367,8 @@ function surface(kind) {
   return m
 }
 export function complete() {
-  let mats = {}
+  const mats = {},
+    parts = new Map()
   for (const [id, b] of batches) {
     if (!b.pos.length) continue
     const g = new T.BufferGeometry()
@@ -369,8 +390,32 @@ export function complete() {
     mesh.name = id
     mesh.castShadow = !['shade', 'turf', 'pave', 'road', 'glass'].includes(b.k) && !b.k.startsWith('letter')
     mesh.receiveShadow = b.k !== 'shade' && !b.k.startsWith('letter')
-    world.add(mesh)
+    if (b.owner) {
+      const { id, label } = b.owner
+      if (!parts.has(id)) {
+        const group = new T.Group()
+        group.name = label
+        group.userData = b.owner
+        parts.set(id, group)
+        world.add(group)
+      }
+      parts.get(id).add(mesh)
+    } else world.add(mesh)
     batches.delete(id)
+  }
+  // Position each pivot at the bottom centre. A contact shadow must not
+  // inflate the width of a building or the dimensions shown by the editor.
+  for (const group of parts.values()) {
+    const bounds = new T.Box3()
+    for (const m of group.children) {
+      if (m.material.name === 'shade') continue
+      m.geometry.computeBoundingBox()
+      bounds.union(m.geometry.boundingBox)
+    }
+    bounds.getCenter(group.position)
+    group.position.y = bounds.min.y
+    group.userData.size = bounds.getSize(new T.Vector3()).toArray()
+    for (const m of group.children) m.geometry.translate(-group.position.x, -group.position.y, -group.position.z)
   }
   return world
 }

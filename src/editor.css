@@ -1,0 +1,738 @@
+#workshop,
+#workshop [hidden] {
+  display: none !important;
+}
+.editing #workshop {
+  display: block !important;
+}
+.editing header,
+.editing .side,
+.editing .tools,
+.editing .fade,
+.editing footer {
+  display: none;
+}
+#edit {
+  background: #8f3c29;
+  color: #fffaf0;
+}
+#draft {
+  position: absolute;
+  right: 4px;
+  top: 3px;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  background: #8bd898;
+  outline: 2px solid #913b29;
+}
+#edit {
+  position: relative;
+}
+@media (max-width: 435px) {
+  .tools #edit {
+    width: 39px;
+  }
+  .tools {
+    gap: 3px;
+  }
+}
+@media (max-width: 380px) {
+  .tools button,
+  .tools #edit,
+  .tools #info {
+    width: 33px;
+    height: 35px;
+  }
+  h1 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 350px) {
+  .tools button,
+  .tools #edit,
+  .tools #info {
+    width: 30px;
+    height: 33px;
+  }
+  header small {
+    display: none;
+  }
+  h1 {
+    font-size: 16px;
+  }
+  header {
+    top: 26px;
+  }
+}
+.editing {
+  --bar: 66px;
+  --panel: 304px;
+  --tray: 0px;
+  --ink: #273432;
+  --muted: #65736d;
+  --border: #dddfd8;
+  --brick: #963d2a;
+  --cream: #fffef9;
+  background: #e2e8e5;
+}
+.editing canvas,
+#stage {
+  position: fixed;
+  inset: var(--bar) var(--panel) var(--tray) 0;
+  width: auto;
+  height: auto;
+}
+.editing canvas {
+  width: calc(100% - var(--panel));
+  height: calc(100% - var(--bar) - var(--tray));
+}
+.editing canvas.over {
+  cursor: move;
+}
+.editing canvas.moving {
+  cursor: grabbing;
+}
+.editing canvas.adding {
+  cursor: crosshair;
+}
+#workshop {
+  font-size: 13px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+#workshop button,
+#workshop select {
+  font-size: 13px;
+  font-weight: 550;
+  min-height: 35px;
+  border-radius: 9px;
+  gap: 6px;
+  padding: 0 11px;
+}
+#workshop button:disabled {
+  opacity: 0.39;
+  cursor: default;
+  background: none;
+}
+#workshop button:enabled:hover {
+  background: #eeeae0;
+}
+#workshop button:focus-visible,
+#workshop input:focus,
+#workshop select:focus {
+  outline: 2px solid #b35737;
+  outline-offset: 1px;
+}
+#workshop select,
+#workshop input:not([type='range']) {
+  color: var(--ink);
+  font-family: inherit;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  background: #f5f5f0;
+  border: 1px solid #e3e4dd;
+  border-radius: 8px;
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#workshop select {
+  cursor: pointer;
+}
+#editBar,
+#inspector {
+  background: var(--cream);
+  position: fixed;
+}
+#editBar {
+  inset: 0 0 auto 0;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  box-shadow:
+    0 1px 0 #1b2a231a,
+    0 3px 15px #202a2410;
+  z-index: 4;
+}
+.identity,
+.history,
+.objectTitle,
+.chooseObject,
+.fieldTitle,
+.rotation,
+#palette,
+.actions,
+#viewBar,
+#viewBar label,
+#placement {
+  display: flex;
+  align-items: center;
+}
+.identity {
+  gap: 10px;
+  min-width: 156px;
+}
+.identity .stamp {
+  font-size: 15px;
+  padding: 6px 8px;
+}
+.identity b {
+  display: block;
+  font-size: 17px;
+  letter-spacing: 1px;
+  font-weight: 650;
+}
+#sync {
+  display: block;
+  font-size: 11px;
+  color: #557267;
+  margin-top: 2px;
+}
+#sync:before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #578566;
+  margin-right: 5px;
+  border-radius: 100%;
+  vertical-align: 2px;
+}
+#sync.warn {
+  color: var(--brick);
+}
+#sync.warn:before {
+  background: var(--brick);
+}
+.history {
+  border-left: 1px solid var(--border);
+  padding-left: 15px;
+}
+.space {
+  flex: 1;
+}
+#workshop .primary,
+#workshop .primary:enabled:hover {
+  background: var(--brick);
+  color: #fffaf0;
+  padding: 0 17px;
+}
+#workshop .primary:enabled:hover {
+  background: #792d1c;
+}
+#workshop .tinted,
+#workshop button[aria-expanded='true']:not(#fold) {
+  color: #8b3424;
+  background: #f5e6dd;
+}
+#workshop .menuHolder {
+  position: relative;
+}
+.popup {
+  position: absolute;
+  top: calc(100% + 11px);
+  padding: 6px;
+  border: 1px solid #dfdfd7;
+  border-radius: 14px;
+  background: #fffef9;
+  box-shadow: 0 10px 32px #15231d29;
+  max-height: calc(100dvh - var(--bar) - 18px);
+  overflow: auto;
+}
+#fileMenu {
+  width: 218px;
+  right: 0;
+}
+#addMenu {
+  width: 188px;
+  left: 0;
+}
+#workshop .popup button {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 38px;
+  gap: 11px;
+}
+#workshop .popup small {
+  display: block;
+  line-height: 1.6;
+  color: var(--muted);
+  padding: 6px 10px;
+}
+#workshop hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 5px;
+}
+#stage {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 1;
+  padding: 15px;
+}
+#stage > * {
+  border-radius: 14px;
+  background: #fffef8f4;
+  backdrop-filter: blur(13px);
+  box-shadow: 0 3px 18px #2237301c;
+}
+#stageHint {
+  font-size: 12px;
+  color: #43544f;
+  padding: 8px 15px;
+}
+#viewBar {
+  pointer-events: auto;
+  padding: 4px 6px;
+  gap: 2px;
+}
+#viewBar label {
+  padding-left: 8px;
+}
+#viewBar i {
+  height: 19px;
+  border-left: 1px solid var(--border);
+  margin: 0 4px;
+}
+#workshop #edit-view {
+  width: auto;
+  min-width: 95px;
+  border: 0;
+  background: none;
+  padding: 0 4px;
+}
+#workshop svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  flex-shrink: 0;
+}
+#stage #placement,
+#stage #notice {
+  position: absolute;
+  top: 15px;
+  color: white;
+  background: #253a36;
+  border-radius: 11px;
+  padding: 10px 15px;
+  text-align: center;
+}
+#stage #placement {
+  padding: 4px 6px 4px 14px;
+  gap: 10px;
+  pointer-events: auto;
+}
+#stage #notice {
+  max-width: 95%;
+  z-index: 2;
+}
+#stage:has(#placement:not([hidden]), #notice:not([hidden])) #stageHint {
+  visibility: hidden;
+}
+#stage:has(#placement:not([hidden])) #notice {
+  display: none;
+}
+#palette label.custom {
+  background-image: none;
+}
+#placement #cancel-add {
+  color: #ffe7c7;
+  background: #ffffff1f;
+}
+#inspector {
+  inset: var(--bar) 0 0 auto;
+  width: var(--panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 2;
+}
+.objectHead {
+  padding: 20px 19px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.objectTitle {
+  gap: 9px;
+  margin-bottom: 9px;
+  color: var(--muted);
+  font-size: 11px;
+}
+#category {
+  color: var(--brick);
+  font-weight: 650;
+  letter-spacing: 1px;
+}
+#objectCount {
+  margin-left: auto;
+}
+#workshop #fold {
+  display: none;
+}
+.chooseObject {
+  gap: 7px;
+}
+#workshop #objects {
+  font-size: 15px;
+  font-weight: 600;
+  background: #fffef9;
+  height: 40px;
+  border-color: #d5d9cf;
+}
+#workshop #focus-object {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #d5d9cf;
+}
+#properties {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 20px 10px;
+}
+.fieldBlock {
+  padding: 16px 0 18px;
+  border-bottom: 1px solid #e9e9e3;
+}
+.fieldTitle {
+  font-weight: 650;
+  margin-bottom: 10px;
+  gap: 7px;
+  min-height: 21px;
+}
+.fieldTitle small {
+  font-weight: 400;
+  color: var(--muted);
+}
+#workshop .fieldTitle button {
+  min-height: 21px;
+  color: var(--brick);
+  font-size: 12px;
+  padding: 0 3px;
+  margin-left: auto;
+}
+#workshop .fieldTitle svg {
+  width: 14px;
+}
+.coords {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.coords label {
+  font-size: 11px;
+  color: var(--muted);
+  display: grid;
+  gap: 6px;
+}
+#workshop input {
+  font-size: 14px;
+  accent-color: var(--brick);
+}
+#workshop input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+#workshop input[type='number']::-webkit-inner-spin-button {
+  appearance: none;
+}
+.rotation {
+  gap: 12px;
+}
+.rotation input[type='range'] {
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+}
+#workshop .rotation input[type='number'] {
+  width: 76px;
+  flex-shrink: 0;
+}
+#palette {
+  gap: 8px;
+  justify-content: space-between;
+}
+#workshop #palette button,
+#palette label {
+  width: 25px;
+  height: 25px;
+  min-height: 0;
+  border: 1px solid #0001;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--color);
+  cursor: pointer;
+}
+#workshop #palette button:hover,
+#palette [aria-pressed='true'],
+#palette label.custom {
+  outline: 2px solid #736457;
+  outline-offset: 2px;
+}
+#palette label {
+  background: conic-gradient(#ec8771, #f6c56e, #8bb585, #76a4cc, #be98c7, #ec8771);
+  overflow: hidden;
+}
+#workshop #paint {
+  opacity: 0;
+  cursor: pointer;
+  min-height: 25px;
+  padding: 0;
+}
+.actions {
+  gap: 10px;
+  margin: 16px 0 4px;
+}
+#workshop .actions button {
+  flex: 1;
+  border: 1px solid var(--border);
+  min-height: 38px;
+}
+#remove,
+#clear-plan {
+  color: var(--brick);
+}
+#workshop #restore-part {
+  width: 100%;
+  color: var(--muted);
+  font-size: 12px;
+}
+#saveBox {
+  padding: 15px 20px max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+#saveBox button {
+  width: 100%;
+  min-height: 40px;
+}
+#saveBox small {
+  display: block;
+  color: var(--muted);
+  margin-top: 9px;
+  font-size: 11px;
+}
+#no-object {
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.8;
+  margin: 40px 8px;
+}
+#no-object strong {
+  display: block;
+  font-size: 16px;
+  color: var(--ink);
+  margin-top: 12px;
+}
+#no-object svg {
+  width: 34px;
+  height: 34px;
+  color: var(--brick);
+}
+@media (max-height: 795px) {
+  .fieldBlock {
+    padding: 11px 0 13px;
+  }
+  .objectHead {
+    padding: 13px 18px;
+  }
+  .fieldTitle {
+    margin-bottom: 6px;
+  }
+  #saveBox {
+    padding: 10px 18px;
+  }
+  #saveBox small {
+    display: none;
+  }
+  .actions {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 900px) {
+  .editing {
+    --panel: 265px;
+  }
+  .identity {
+    min-width: auto;
+  }
+  #editBar {
+    gap: 6px;
+    padding: 0 12px;
+  }
+  #properties {
+    padding: 0 15px 10px;
+  }
+  #palette {
+    gap: 5px;
+  }
+}
+@media (max-width: 710px) and (orientation: portrait), (max-width: 600px) {
+  .editing {
+    --bar: 54px;
+    --panel: 0px;
+    --tray: min(42dvh, 354px);
+  }
+  .editing.collapsed {
+    --tray: 73px;
+  }
+  #inspector {
+    width: 100%;
+    height: var(--tray);
+    inset: auto 0 0 0;
+    border: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #saveBox,
+  .identity .stamp,
+  #stageHint,
+  #workshop #editBar #files svg,
+  #workshop #editBar #finish svg {
+    display: none;
+  }
+  #workshop #fold {
+    display: flex;
+    min-height: 20px;
+    padding: 0 4px;
+  }
+  .collapsed #fold svg {
+    transform: rotate(180deg);
+  }
+  .collapsed #properties {
+    display: none;
+  }
+  .objectHead {
+    padding: 5px 14px 6px;
+  }
+  .objectTitle {
+    margin-bottom: 2px;
+  }
+  .chooseObject {
+    gap: 8px;
+  }
+  #workshop #objects,
+  #workshop #focus-object {
+    height: 35px;
+    min-height: 35px;
+  }
+  #workshop #editBar button {
+    padding: 0 7px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  #workshop .popup {
+    position: fixed;
+    top: 52px;
+    right: 8px;
+    left: auto;
+    width: 215px;
+  }
+  .identity b {
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  #sync {
+    font-size: 10px;
+  }
+  #editBar {
+    padding: 0 9px;
+    gap: 3px;
+  }
+  .history {
+    padding: 0;
+    border: none;
+  }
+  #stage {
+    padding: 10px;
+    justify-content: flex-end;
+  }
+  #viewBar {
+    padding: 2px 5px;
+  }
+  #workshop #viewBar button {
+    padding: 0 8px;
+  }
+  #workshop input[type='number'] {
+    font-size: 16px;
+  }
+  #palette {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+  .coords label {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    gap: 5px;
+  }
+  .coords {
+    gap: 10px;
+  }
+  #properties {
+    padding: 0 14px 8px;
+  }
+  .fieldBlock {
+    padding: 8px 0 10px;
+  }
+  #no-object {
+    margin: 12px 8px;
+  }
+  #no-object p {
+    margin: 0;
+  }
+}
+@media (max-width: 355px) {
+  #workshop #editBar button {
+    padding: 0 5px;
+  }
+  #workshop #add svg {
+    display: none;
+  }
+  #editBar {
+    padding: 0 6px;
+  }
+  #palette {
+    gap: 9px;
+  }
+}
+@media (max-height: 520px) and (min-width: 601px) {
+  .editing {
+    --bar: 50px;
+    --panel: 235px;
+  }
+  #stageHint,
+  #saveBox,
+  .identity .stamp {
+    display: none;
+  }
+  #stage {
+    justify-content: flex-end;
+    padding: 7px;
+  }
+  #editBar {
+    gap: 2px;
+    padding: 0 8px;
+  }
+  .objectHead {
+    padding: 5px 12px;
+  }
+  .objectTitle {
+    margin-bottom: 4px;
+  }
+  #workshop #viewBar button {
+    padding: 0 6px;
+  }
+}

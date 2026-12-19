@@ -53,10 +53,12 @@ body.clean>*:not(canvas,dialog,#loader){display:none!important}
 #tour[aria-pressed="true"] .play,#tour[aria-pressed="false"] .stop{display:none}
 @media(max-width:435px){.stamp{display:none}h1{letter-spacing:0;font-size:21px}}
 @media(max-width:365px){h1{font-size:18px}.tools button,#info{width:32px;height:34px}.tools{gap:3px}}
+__EDITOR_CSS__
 </style></head><body>
 <canvas aria-label="文昌中学校园三维模型"></canvas><div class="fade"></div>
 <header><div class="stamp">鹤山<br>故园</div><div><h1>邛崃文昌中学</h1><small>校园漫游　·　非官方复原</small></div></header>
 <section class="tools">
+<button id="edit" title="编辑校园" aria-label="编辑校园"><svg viewBox="0 0 24 24"><path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1Z M14 6l4 4"/></svg><span>编辑</span><i id="draft" hidden></i></button>
 <button id="tour" title="从南门走到中庭水池 · 18 秒" aria-label="南门导览" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="play" d="M6 4l13 8-13 8z"/><path class="stop" d="M6 6h12v12H6z"/></svg><span>导览</span></button>
 <button id="walk" title="步行模式 · F" aria-label="切换步行模式" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M5 13l1-4 6-2 4 5 4 1M12 8l-2 7-5 6m6-7 4 2 2 6"/></svg><span>步行</span></button>
 <button id="sun" title="日光与夕照" aria-label="日光与夕照" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg><span>夕照</span></button>
@@ -74,9 +76,11 @@ body.clean>*:not(canvas,dialog,#loader){display:none!important}
 <dialog><article><button id="close" aria-label="关闭">×</button><h2>沿着永丰路，回到文昌</h2>
 <p>进南校门，迎面是红字景石。沿两侧台阶下到中庭，回头可以读到“鹤山故园　西蜀文脉”。再往一号楼走，是水池和池中的假山。</p>
 <p>点导览可从南门自动走到水池，途中点画面可停下。点底部地名切换视角。按 F 或点步行按钮，用方向键或屏幕箭头移动，拖动环视。选“两侧台阶”后按 F，再按 W 就能从景石旁下到中庭。选“航拍对照”或“校内小路”后按 F，可以沿车道走到篮球场。按 R 回到当前取景点，按 H 隐藏或显示界面。步行是自由镜头，不模拟通行限制。</p>
+<p>点「编辑」进入校园编辑器。先选中物体，再拖动。修改自动保存在本机，点「方案」可备份、导入或导出三维模型。编辑后，固定导览路线仍沿原位置行进。</p>
 <p>依据公开校照和校园记忆手工建模。景石、台阶和水池的位置关系来自回忆，池形、假山造型和台阶尺寸为估算。两栋楼、升旗台、围墙和校内小路依据航拍图定位，楼间距、停车位数和车辆为估算。以 400 米跑道为比例参照，按可见层数、窗间距与立面比例估算楼高。未见照片的背面、附楼、园林及部分题字经过简化。仅供校园外观欣赏。</p>
 <small>校方公开资料　<a href="http://www.qlwczx.com/h-nd-845.html" target="_blank" rel="noopener">校园全景</a> · <a href="http://www.qlwczx.com/h-nd-1595.html" target="_blank" rel="noopener">学校介绍</a> · <a href="http://www.qlwczx.com/h-nd-1688.html" target="_blank" rel="noopener">招生简章</a> · <a href="http://www.qlwczx.com/h-nd-1772.html" target="_blank" rel="noopener">校门近照</a><br>
 方位参照　Esri World Imagery　·　字体 Ma Shan Zheng<br><a href="https://github.com/electronic-slag/qionglai-wenchang" target="_blank" rel="noopener">项目与建模说明</a>　个人作品，与学校无隶属关系。</small>
 </article></dialog>
+__EDITOR_HTML__
 <div id="loader"><b>邛崃文昌中学</b>正在搭建校园…</div>
 <script>__JS__</script></body></html>

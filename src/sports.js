@@ -1,4 +1,21 @@
-import { P, PI, cos, sin, rand, pick, face, box, rod, rect, line, ring, sign, local, section } from './kit.js'
+import {
+  part,
+  P,
+  PI,
+  cos,
+  sin,
+  rand,
+  pick,
+  face,
+  box,
+  rod,
+  rect,
+  line,
+  ring,
+  sign,
+  local,
+  section,
+} from './kit.js'
 import { fenceBay, windowBay } from './academic.js'
 import { tree, ao, bush } from './garden.js'
 function flag() {
@@ -200,9 +217,12 @@ function gym() {
 }
 export function sports() {
   section('Athletics • 400 m')
+  part('track', '田径场', '场地')
   local(-169, 137, 0.025, track)
+  part('courts', '篮球场', '场地')
   rect(-100, 66, 0.12, 42, 69, 'b58383', 'turf')
   for (let x of [-110, -91]) for (let z of [49.7, 82.4]) court(x, z)
+  part('badminton', '小球场', '场地')
   for (let k = 0; k < 3; k++) {
     let x = -114 + k * 11
     rect(x, 108, 0.12, 10, 15, '608b85')
@@ -214,6 +234,7 @@ export function sports() {
   }
   // Single flag platform between the pink block and the four courts.
   section('Athletics • Flag platform')
+  part('flag', '升旗台', '设施')
   local(-72, 62.8, PI / 2, () => {
     box(0, 0, 0.12, 27, 7, 0.86, 'bd7b65')
     box(0, -2.7, 0.94, 20, 0.76, 4.2, 'ecdac1')
@@ -241,5 +262,6 @@ export function sports() {
   for (let z = 47; z < 234; z += 9) tree(-219, z, 6 + rand() * 2.3, 2.8, false, 0.08, true)
   for (let x = -209; x < -125; x += 8) tree(x, 228, 7 + rand() * 2.8, 3.34, false, 0.08, true)
   section('Gymnasium')
+  part('gym', '体育馆')
   local(-92, 147, -0.21, gym)
 }

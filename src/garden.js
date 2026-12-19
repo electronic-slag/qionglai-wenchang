@@ -1,4 +1,4 @@
-import { P, PI, cos, sin, rand, pick, tint, face, box, rod, rect, tex, UV, lump, local } from './kit.js'
+import { instance, P, PI, cos, sin, rand, pick, tint, face, box, rod, rect, tex, UV, lump, local } from './kit.js'
 export function foliage() {
   tex('shade', 128, 128, (g) => {
     let r = g.createRadialGradient(64, 64, 2, 64, 64, 64)
@@ -63,56 +63,58 @@ function crown(x, z, y, r, h, c, n) {
 }
 const greens = ['b7d079', '95c071', 'a4c587', '83ad5a', '9abb5a', 'bad16d', '7eaf75']
 export function tree(x, z, h = 7, r = h * 0.38, red = false, base = 0, crowded = false) {
-  const col = red ? 'a14866' : pick(greens)
-  const bark = pick(['63513d', '554939', '75624a', '6a5b47'])
-  const b = h * 0.29,
-    t = h * 0.63,
-    rad = h * 0.021
-  rod(x, z, base, x - 0.07, z + 0.04, base + t, rad, bark, 'plant', 7, rad * 0.48)
-  if (!crowded)
-    rod(
-      x,
-      z,
-      base,
-      x - 0.025,
-      z + 0.014,
-      base + Math.min(1.12, b * 0.88),
-      rad * 1.03,
-      'dfdbce',
-      'paint',
-      7,
-      rad * 0.85,
-    )
-  ao(x, z, r * 2.8, r * 2.65, base + 0.086)
-  const count = crowded ? 4 : 8
-  for (let j = 0; j < count; j++) {
-    const a = j * 2.4,
-      hf = j / count
-    const u = x + r * 0.71 * cos(a) * (1 - hf * 0.51),
-      v = z + r * 0.71 * sin(a) * (1 - hf * 0.51)
-    rod(
-      x - 0.02,
-      z,
-      base + b + hf * h * 0.22,
-      u,
-      v,
-      base + h * (0.54 + 0.32 * hf),
-      rad * 0.55,
-      bark,
-      'plant',
-      4,
-      0.023,
-    )
-    crown(
-      u,
-      v,
-      base + h * (0.29 + hf * 0.33),
-      r * (0.54 + rand() * 0.41),
-      h * (0.325 + rand() * 0.217),
-      tint(col, 0.75 + rand() * 0.6),
-      crowded ? 3 : 5,
-    )
-  }
+  instance('tree', '树木', () => {
+    const col = red ? 'a14866' : pick(greens)
+    const bark = pick(['63513d', '554939', '75624a', '6a5b47'])
+    const b = h * 0.29,
+      t = h * 0.63,
+      rad = h * 0.021
+    rod(x, z, base, x - 0.07, z + 0.04, base + t, rad, bark, 'plant', 7, rad * 0.48)
+    if (!crowded)
+      rod(
+        x,
+        z,
+        base,
+        x - 0.025,
+        z + 0.014,
+        base + Math.min(1.12, b * 0.88),
+        rad * 1.03,
+        'dfdbce',
+        'paint',
+        7,
+        rad * 0.85,
+      )
+    ao(x, z, r * 2.8, r * 2.65, base + 0.086)
+    const count = crowded ? 4 : 8
+    for (let j = 0; j < count; j++) {
+      const a = j * 2.4,
+        hf = j / count
+      const u = x + r * 0.71 * cos(a) * (1 - hf * 0.51),
+        v = z + r * 0.71 * sin(a) * (1 - hf * 0.51)
+      rod(
+        x - 0.02,
+        z,
+        base + b + hf * h * 0.22,
+        u,
+        v,
+        base + h * (0.54 + 0.32 * hf),
+        rad * 0.55,
+        bark,
+        'plant',
+        4,
+        0.023,
+      )
+      crown(
+        u,
+        v,
+        base + h * (0.29 + hf * 0.33),
+        r * (0.54 + rand() * 0.41),
+        h * (0.325 + rand() * 0.217),
+        tint(col, 0.75 + rand() * 0.6),
+        crowded ? 3 : 5,
+      )
+    }
+  })
 }
 export function bush(x, z, y, r, c = pick(greens), h = 1.3 * r) {
   lump(x, z, y, r * 0.66, r * 0.66, h * 0.72, tint(c, 0.39), 6)
@@ -158,11 +160,13 @@ export function palm(x, z, y, r) {
   }
 }
 export function lamp(x, z, ang = 0, y = 0) {
-  local(x, z, ang, () => {
-    rod(0, 0, y, 0, 0, y + 5.1, 0.085, 'd1d4d4', 'paint', 8, 0.052)
-    rod(0, 0, y + 5.1, 0.37, 0, y + 5.83, 0.052, 'dbddd7')
-    rod(0.37, 0, y + 5.83, 1.11, 0, y + 6.2, 0.05, 'd4d5cd')
-    box(1.26, 0, 6.14 + y, 0.74, 0.29, 0.13, '406485')
-    box(1.26, 0, 6.1 + y, 0.64, 0.25, 0.04, 'ffefc9')
+  instance('lamp', '路灯', () => {
+    local(x, z, ang, () => {
+      rod(0, 0, y, 0, 0, y + 5.1, 0.085, 'd1d4d4', 'paint', 8, 0.052)
+      rod(0, 0, y + 5.1, 0.37, 0, y + 5.83, 0.052, 'dbddd7')
+      rod(0.37, 0, y + 5.83, 1.11, 0, y + 6.2, 0.05, 'd4d5cd')
+      box(1.26, 0, 6.14 + y, 0.74, 0.29, 0.13, '406485')
+      box(1.26, 0, 6.1 + y, 0.64, 0.25, 0.04, 'ffefc9')
+    })
   })
 }

@@ -1,4 +1,4 @@
-import { PI, P, sin, cos, local, face, box, rod, rect, section, tint } from './kit.js'
+import { part, PI, P, sin, cos, local, face, box, rod, rect, section, tint } from './kit.js'
 import { ao } from './garden.js'
 
 const cream = 'f6ead4',
@@ -71,6 +71,7 @@ function tank() {
 // foundations are independent of the narrower, hipped courtyard wing.
 export function pinkBlock() {
   section('West • Pink classroom block')
+  part('pink', '粉色教学楼')
   local(-47.8, 46.8, 0, () => {
     const w = 31.6,
       d = 16.4

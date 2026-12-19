@@ -1,6 +1,22 @@
 # 邛崃文昌中学 · 校园漫游
 
-[打开三维校园](https://electronic-slag.github.io/qionglai-wenchang/)　·　[下载离线网页、GLB 模型和 36 秒视频](https://github.com/electronic-slag/qionglai-wenchang/releases/latest)
+[编辑校园](https://electronic-slag.github.io/qionglai-wenchang/#edit)　·　[打开三维校园](https://electronic-slag.github.io/qionglai-wenchang/)　·　[下载离线网页、GLB 模型和 36 秒视频](https://github.com/electronic-slag/qionglai-wenchang/releases/latest)
+
+## 编辑校园
+
+[![编辑器的航拍视角，已选中粉色教学楼](docs/editor.jpg)](https://electronic-slag.github.io/qionglai-wenchang/#edit)
+
+1. 进入「编辑」，在画面中点选物体，或从属性面板的列表里选取。可分别选取教学楼、树木、车辆、路灯等 417 个物体。
+2. 拖动已选物体即可移动，拖动空白处旋转视角。点「俯视」从上方对齐位置。手机上可点面板右上角的箭头收起属性。
+3. 在面板输入位置、长宽高和角度，或点色块更换主色。位置以物体底面中心为准，尺寸包含屋檐等突出部分。方向键可微调，按住 Shift 可加大步长。
+4. 点「新增」选择类型，再点地面放置。也可以复制、删除和重置选中的物体。编辑器保留最近 100 步操作，用顶部箭头或 Ctrl / ⌘ Z 撤销，Shift 加同一快捷键重做。
+5. 点「完成」返回漫游。通过「方案」保存或导入 JSON 布局文件，也可下载包含全部修改的 GLB 模型。
+
+修改自动保存在当前浏览器中。清除浏览器数据、切换设备或使用离线文件时，请先下载 JSON 备份。分享网页地址只会打开原始校园或对方自己的本机方案。导入布局会替换当前方案，可以撤销。
+
+地面和部分小型绿化是固定背景。建筑按整栋或楼翼调整，水池和假山作为一组移动。尺寸修改会缩放整个物体。道路、树木和车辆彼此独立，不会根据新布局自动避让。漫游视角、台阶高度与南门导览路径沿用原场景设置。
+
+## 参观校园
 
 [航拍对照](https://electronic-slag.github.io/qionglai-wenchang/#aerial)　·　[沿校内小路走向篮球场](https://electronic-slag.github.io/qionglai-wenchang/#lane)
 
@@ -51,11 +67,14 @@
 
 ```sh
 npm ci
+npm test
 npm run build
 ```
 
 浏览器打开 `docs/index.html` 即可。GitHub Pages 从 `main` 分支的 `/docs` 发布。模型按场景拆分在 `src/entrance.js`、`academic.js`、`west.js`、`lane.js`、`sports.js`、`site.js`、`courtyard.js` 和 `garden.js`。几何构件的坐标参数依次为东西方向、南北方向、高度。
 
-需要重新导出时，打开 `docs/index.html#export`，加载后在开发者控制台运行 `await window.exportCampus()`。GLB 包含几何、顶点色、树叶和标牌贴图。网页中的天空、灯光、相机及程序材质效果由浏览器实时计算。
+从「编辑」打开「方案」，点击「导出三维模型」即可导出当前布局。GLB 包含几何、顶点色、树叶和标牌贴图。网页中的天空、灯光、相机及程序材质效果由浏览器实时计算。
+
+`src/kit.js` 按物体和材质组织几何体。`src/design.js` 处理变换、历史、方案校验与导出。`src/editor.js`、`editor.html` 和 `editor.css` 负责交互与面板。新版模型应保留已有对象编号。若改变同类物体的生成顺序，需要同步迁移方案编号或升级格式版本。
 
 渲染使用 [Three.js](https://github.com/mrdoob/three.js)（MIT）。牌匾字体为 [Ma Shan Zheng](https://github.com/googlefonts/mashanzheng) 的子集，采用 [SIL OFL 1.1](OFL.txt)。两份许可文本均随网页分发。

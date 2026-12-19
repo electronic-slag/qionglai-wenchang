@@ -2,6 +2,7 @@ import { lane } from './lane.js'
 import { courtyard } from './courtyard.js'
 import { drop } from './levels.js'
 import {
+  part,
   P,
   PI,
   sin,
@@ -62,6 +63,7 @@ function slab(x, z, w, d, c, k) {
 function basin() {
   // Garden and pavilion on the east side of the southern grounds
   section('East • Garden')
+  part('gazebo', '花园凉亭', '景观')
   const x = 77,
     z = 36
   for (let i = 0; i < 8; i++) {
@@ -78,6 +80,7 @@ function basin() {
       if (i !== 1 && i !== 4) box(0, 0, 0.86, 0.6, 4.81, 0.23, '984e2b')
     })
   }
+  part('lake', '东侧景观池', '景观')
   for (let i = 0; i < 22; i++) {
     let a = (i * PI) / 11,
       b = a + PI / 11
@@ -85,6 +88,7 @@ function basin() {
     face(at(b), at(a), P(83, 68, 0.092), null, '588688')
     lump(83 + 10 * cos(a), 68 + 26 * sin(a), 0.09, 1.76, 2, 0.95, '9b9488', 6, true)
   }
+  part()
   road(
     [
       [41, 21],

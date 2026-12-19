@@ -1,3 +1,5 @@
+import { editor } from './editor.js'
+import { exportModel } from './design.js'
 import { follow } from './route.js'
 import { waterSurface } from './water.js'
 import { groundHeight, drop, laneZ } from './levels.js'
@@ -43,6 +45,7 @@ const cam = new T.PerspectiveCamera(42, 1, 0.13, 1800),
   clock = () => performance.now(),
   canvas = $('canvas')
 let tour = null,
+  editing,
   reflect,
   render,
   renderer,
@@ -60,7 +63,7 @@ let tour = null,
   keys = {},
   prev = 0
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
-  ratio = () => innerWidth / innerHeight
+  ratio = () => canvas.clientWidth / Math.max(canvas.clientHeight, 1)
 const up = new V(0, 1, 0)
 const fog = new T.FogExp2(0xe6f1f9, 0.00063)
 function lights() {
@@ -370,7 +373,7 @@ function setup() {
     if (e.target === $('dialog')) e.target.close()
   }
   window.addEventListener('keydown', (e) => {
-    if ($('dialog').open) return
+    if ($('dialog').open || editing?.active) return
     if (e.key === 'Escape') setWalk(false)
     if (e.code === 'KeyH' && !e.repeat) document.body.classList.toggle('clean')
     if (e.code === 'KeyR') choose(current)
@@ -425,16 +428,17 @@ function setup() {
   }
   window.addEventListener('resize', () => {
     resize()
-    if (!walk && tour === null) choose(current, true)
+    if (!walk && tour === null && !editing?.active) choose(current, true)
     dirty = true
   })
 }
 function resize() {
-  renderer.setPixelRatio(
-    Math.min(2, devicePixelRatio, Math.max(1, Math.sqrt(3320000 / (innerWidth * innerHeight)))),
-  )
-  renderer.setSize(innerWidth, innerHeight, false)
-  cam.aspect = ratio()
+  dirty = true
+  const w = canvas.clientWidth,
+    h = Math.max(1, canvas.clientHeight)
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio, Math.max(1, Math.sqrt(3320000 / (w * h)))))
+  renderer.setSize(w, h, false)
+  cam.aspect = w / h
   cam.updateProjectionMatrix()
 }
 function tick(now) {
@@ -491,45 +495,51 @@ async function start() {
   scene.add(model)
   reflect = waterSurface(renderer, model, scene)
   setup()
-  choose(requestedSpot(), true)
-  const loadAnchor = () =>
-    location.hash === '#tour' && !matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? startTour()
-      : choose(requestedSpot())
-  if (location.hash === '#tour') loadAnchor()
-  window.addEventListener('hashchange', loadAnchor)
+  function updateHash(hash) {
+    if (location.protocol === 'https:' || location.protocol === 'http:') history.replaceState(null, '', '#' + hash)
+    else if (location.hash === '#edit' && hash !== 'edit') location.replace('#' + hash)
+  }
+  function exit() {
+    editing.close()
+    updateHash(anchors[current])
+    choose(current, true)
+  }
+  editing = editor({
+    model,
+    scene,
+    cam,
+    controls,
+    canvas,
+    redraw: focusShadow,
+    resize,
+    changeZoom,
+    spots,
+    choose,
+    exit,
+  })
+  function enter(i) {
+    stop()
+    if (walk) setWalk(false)
+    keys = {}
+    document.body.classList.remove('clean')
+    editing.open(i)
+  }
+  $('#edit').onclick = () => {
+    updateHash('edit')
+    enter(current === 0 ? 10 : current)
+  }
+  function loadAnchor(initial = false) {
+    if (location.hash === '#edit') return enter(10)
+    if (editing.active) editing.close()
+    if (location.hash === '#tour' && !matchMedia('(prefers-reduced-motion: reduce)').matches) startTour()
+    else choose(requestedSpot(), initial)
+  }
+  loadAnchor(true)
+  window.addEventListener('hashchange', () => loadAnchor())
   tick(clock())
   $('#loader').hidden = true
   document.documentElement.dataset.ready = 'true'
-  if (location.hash === '#export')
-    window.exportCampus = async () => {
-      const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js')
-      const copy = model.clone(),
-        mats = new Map()
-      for (const child of copy.children) {
-        child.visible = true
-        const m = child.material
-        if (!m.isMeshLambertMaterial) continue
-        if (!mats.has(m))
-          mats.set(
-            m,
-            new T.MeshStandardMaterial({
-              name: m.name,
-              vertexColors: true,
-              side: m.side,
-              map: m.map,
-              alphaTest: m.alphaTest,
-              roughness: m.name === 'glass' ? 0.3 : 0.91,
-            }),
-          )
-        child.material = mats.get(m)
-      }
-      const buf = await new GLTFExporter().parseAsync(copy, { binary: true, onlyVisible: true })
-      const link = document.createElement('a')
-      link.href = URL.createObjectURL(new Blob([buf]))
-      link.download = 'wenchang.glb'
-      link.click()
-    }
+  if (location.hash === '#export') window.exportCampus = () => exportModel(model)
 }
 start().catch((e) => {
   console.error(e)

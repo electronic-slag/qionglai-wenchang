@@ -1,5 +1,22 @@
 import { drop } from './levels.js'
-import { P, PI, cos, sin, rand, pick, tint, face, box, rod, rect, local, lump, sign, section } from './kit.js'
+import {
+  part,
+  P,
+  PI,
+  cos,
+  sin,
+  rand,
+  pick,
+  tint,
+  face,
+  box,
+  rod,
+  rect,
+  local,
+  lump,
+  sign,
+  section,
+} from './kit.js'
 import { ao, tree, bush, palm, hedge, lamp } from './garden.js'
 import { windowBay, fenceBay } from './academic.js'
 const coal = '676b71',
@@ -61,6 +78,7 @@ export function entrance() {
   ]) {
     face(P(a, 24, 0.14 - drop), P(b, 24, 0.14 - drop), P(b, 19, 0.16), P(a, 19, 0.16), 'c2baac', 'pave')
   }
+  part('gate', '南校门')
   for (const x of [3.9, 16.1, 27.4]) post(x, 11.7, 1.96, 7.34, 1.96)
   box(4.58, 10.688, 2.78, 0.57, 0.079, 0.78, '443950')
   box(3.23, 10.688, 2.92, 0.59, 0.079, 0.41, 'dedfd8')
@@ -111,12 +129,14 @@ export function entrance() {
   wallUnit(-5.61, 11.7, 6.06, 2)
   wallUnit(31.4, 11.7, 5.81, 0)
   wallUnit(37.4, 11.7, 6.18, 0)
+  part('guard', '门卫室')
   box(0.04, 16.66, 0, 8.74, 5.05, 3.54, 'dbd6c8', 'plaster')
   for (let k = 0; k < 3; k++) windowBay(-1.82 + 2.14 * k, 14.1, 1, 1.97, 1.67, -1, 2)
   for (let k = 0; k < 3; k++) windowBay(-2.75 + 2.14 * k, 19.23, 1, 1.97, 1.67, 1, 2)
   box(-0.8, 19.31, 2.81, 4.21, 0.14, 0.59, 'a83121')
   box(0.04, 16.3, 3.55, 9.4, 5.85, 0.31, '537795')
   box(0.04, 14.46, 3.87, 9.2, 0.75, 0.15, '7398b1')
+  part('booth', '门口岗亭', '设施')
   local(5.68, 15.2, 0, () => {
     rod(0, 0, 0.12, 0, 0, 3.24, 0.061, '6e6862')
     for (let j = 0; j < 10; j++) {
@@ -149,6 +169,7 @@ export function entrance() {
   for (let x of [20.5, 22.9, 34.1, 39.6]) tree(x, 18.6, 9.3 + rand() * 2, x < 26 ? 2.79 : 3.5, true, 0.12)
   for (let x of [53, 62, 70, 78]) tree(x, 14, 11, 4.4, false, 0.12)
   tree(-10, 17.9, 11.6, 4.3, false, 0.12)
+  part()
   // The crosswalk in front of the south gate
   rect(15, 0, 0.075, 11, 16, '786f63', 'road')
   for (let i = -6; i <= 6; i++) rect(15, i * 1.18, 0.097, 10.96, 0.54, 'd9d5c9', 'road')

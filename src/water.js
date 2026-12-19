@@ -1,15 +1,19 @@
 import * as T from 'three'
 import { Reflector } from 'three/addons/objects/Reflector.js'
-import { axis, courtZ } from './levels.js'
+import { Vector3, Group } from 'three'
 
 // Keep a solid, portable copy of the water in the GLB. In the browser the
 // same outline receives the reflection of the actual rockery and gallery.
 export function waterSurface(renderer, model, scene) {
-  const pool = model.children.find((o) => o.material.name === 'water')
+  const group = model.children.find((o) => o.userData.id === 'pool')
+  const pool = group.children.find((o) => o.material.name === 'water')
   if (!pool || !renderer.extensions.has('EXT_color_buffer_float')) return () => {}
   const size = innerWidth < 700 ? 384 : 768
   const geom = pool.geometry.clone()
-  geom.translate(-axis, -0.451, -courtZ)
+  const center = new Vector3()
+  geom.computeBoundingBox()
+  geom.boundingBox.getCenter(center)
+  geom.translate(-center.x, -center.y, -center.z)
   geom.rotateX(Math.PI / 2)
   const mirror = new Reflector(geom, {
     textureWidth: size,
@@ -54,10 +58,17 @@ export function waterSurface(renderer, model, scene) {
     },
   })
   mirror.rotation.x = -Math.PI / 2
-  mirror.position.set(axis, 0.451, courtZ)
-  scene.add(mirror)
+  mirror.position.copy(center)
+  // Keep the dynamic mirror out of the exportable model.
+  const parent = new Group()
+  scene.add(parent)
+  parent.add(mirror)
+  const pos = new Vector3()
   return (camera) => {
-    const near = camera.position.distanceTo(mirror.position) < 70
+    parent.position.copy(group.position)
+    parent.quaternion.copy(group.quaternion)
+    parent.scale.copy(group.scale)
+    const near = group.visible && camera.position.distanceTo(mirror.getWorldPosition(pos)) < 70
     mirror.visible = near
     pool.visible = !near
   }

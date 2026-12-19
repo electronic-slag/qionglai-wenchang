@@ -1,0 +1,107 @@
+<section id="workshop" aria-label="校园编辑器">
+  <div id="editBar">
+    <div class="identity">
+      <div class="stamp">文<br />昌</div>
+      <div><b>校园编辑</b><small id="sync" role="status"></small></div>
+    </div>
+    <div class="history">
+      <button id="undo" data-icon="undo" title="撤销 · Ctrl / ⌘ Z" aria-label="撤销"></button>
+      <button id="redo" data-icon="redo" title="重做 · Ctrl / ⌘ Shift Z" aria-label="重做"></button>
+    </div>
+    <div class="menuHolder">
+      <button id="add" class="tinted" aria-expanded="false" data-icon="plus">新增</button>
+      <div class="popup" id="addMenu" hidden></div>
+    </div>
+    <div class="space"></div>
+    <div class="menuHolder">
+      <button id="files" data-icon="folder" aria-expanded="false">方案</button>
+      <div class="popup" id="fileMenu" hidden>
+        <button id="save-plan" data-icon="download">保存方案文件 .json</button>
+        <button id="read-plan" data-icon="open">导入方案文件</button>
+        <button id="export-glb" data-icon="cube">导出三维模型 .glb</button>
+        <hr />
+        <button id="clear-plan" data-icon="reset">恢复初始校园</button>
+        <small>修改仅保存在本浏览器，换设备前请保存方案文件。</small>
+      </div>
+      <input id="plan-file" type="file" accept=".json,application/json" hidden />
+    </div>
+    <button id="finish" class="primary" data-icon="check">完成</button>
+  </div>
+  <div id="stage">
+    <div id="stageHint"></div>
+    <div id="viewBar">
+      <label data-icon="camera"><select id="edit-view" aria-label="编辑视角"></select></label>
+      <button id="top-view" data-icon="plan" title="切换到俯视图">俯视</button>
+      <i></i>
+      <button id="zoom-out" data-icon="minus" title="缩小" aria-label="缩小"></button>
+      <button id="zoom-in" data-icon="plus" title="放大" aria-label="放大"></button>
+    </div>
+    <div id="placement" hidden><span></span><button id="cancel-add">取消</button></div>
+    <div id="notice" hidden role="status"></div>
+  </div>
+  <aside id="inspector">
+    <div class="objectHead">
+      <div class="objectTitle">
+        <span id="category">场景</span><span id="objectCount"></span
+        ><button id="fold" data-icon="down" aria-label="收起属性面板" aria-expanded="true"></button>
+      </div>
+      <div class="chooseObject">
+        <select id="objects" aria-label="选择校园物体"></select>
+        <button id="focus-object" data-icon="focus" title="定位选中物体" aria-label="定位选中物体"></button>
+      </div>
+    </div>
+    <div id="properties">
+      <div id="no-object" hidden>
+        <span data-icon="cursor"></span><strong>选择要修改的物体</strong>
+        <p>点选画面中的建筑、树木或车辆，或从上方列表中选择。</p>
+      </div>
+      <div id="fields">
+        <div class="fieldBlock">
+          <div class="fieldTitle">位置 <small>米</small></div>
+          <div class="coords">
+            <label>东西 X<input id="pos-x" data-key="x" type="number" step="0.1" aria-label="东西位置" /></label>
+            <label>南北 Z<input id="pos-z" data-key="z" type="number" step="0.1" aria-label="南北位置" /></label>
+            <label>底高 Y<input id="pos-y" data-key="y" type="number" step="0.1" aria-label="底部高度" /></label>
+          </div>
+        </div>
+        <div class="fieldBlock">
+          <div class="fieldTitle">尺寸 <small>米</small></div>
+          <div class="coords">
+            <label>长<input data-key="width" type="number" step="0.1" min=".01" aria-label="长" /></label>
+            <label>宽<input data-key="depth" type="number" step="0.1" min=".01" aria-label="宽" /></label>
+            <label>高<input data-key="height" type="number" step="0.1" min=".01" aria-label="高" /></label>
+          </div>
+        </div>
+        <div class="fieldBlock">
+          <div class="fieldTitle">旋转 <small>度</small><button id="turn" data-icon="turn">转 90°</button></div>
+          <div class="rotation">
+            <input type="range" min="-180" max="180" step="1" id="angle-range" aria-label="旋转滑块" /><input
+              data-key="angle"
+              type="number"
+              step="1"
+              min="-180"
+              max="180"
+              aria-label="旋转角度"
+            />
+          </div>
+        </div>
+        <div class="fieldBlock">
+          <div class="fieldTitle">主色<button id="clear-color">恢复原色</button></div>
+          <div id="palette">
+            <label title="自定义颜色"
+              ><input type="color" id="paint" aria-label="自定义颜色" value="#be5841"
+            /></label>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="duplicate" data-icon="copy">复制</button><button id="remove" data-icon="trash">删除</button>
+        </div>
+        <button id="restore-part" data-icon="reset">重置当前物体</button>
+      </div>
+    </div>
+    <div id="saveBox">
+      <button id="save-copy" class="primary" data-icon="download">保存方案文件</button
+      ><small>仅在本机自动保存，导出模型请点「方案」</small>
+    </div>
+  </aside>
+</section>
