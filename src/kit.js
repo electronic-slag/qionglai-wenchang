@@ -19,13 +19,15 @@ export const world = new T.Group()
 world.name = 'Wenchang'
 const batches = new Map()
 let lot = 'Campus',
+  elevation = 0,
   X = 0,
   Z = 0,
   A = 0,
   cs = 1,
   sn = 0
-export function section(n) {
+export function section(n, height = 0) {
   lot = n
+  elevation = height
 }
 export function P(x, z, y) {
   return [X + x * cs - z * sn, y, Z + x * sn + z * cs]
@@ -43,7 +45,7 @@ export function local(x, z, angle, fn) {
 }
 function batch(k) {
   const id = lot + ' · ' + k
-  if (!batches.has(id)) batches.set(id, { k, pos: [], idx: [], rgb: [], uv: [] })
+  if (!batches.has(id)) batches.set(id, { k, elevation, pos: [], idx: [], rgb: [], uv: [] })
   return batches.get(id)
 }
 export function face(a, b, c, d, col, type = 'paint', uv = null, shade = 1) {
@@ -248,7 +250,7 @@ export function tex(key, w, h, fn) {
   textures[key] = paint(w, h, fn)
 }
 let signNo = 0
-export function sign(str, x, z, y, w, h, col = 'efd592', dir = 1, vert = false, plain = false) {
+export function sign(str, x, z, y, w, h, col = 'efd592', dir = 1, vert = false, plain = false, slope = 0) {
   const k = 'letter' + ++signNo
   let len = [...str].length
   let W = vert ? 200 : Math.max(192, Math.min(2048, 134 * len)),
@@ -271,7 +273,15 @@ export function sign(str, x, z, y, w, h, col = 'efd592', dir = 1, vert = false, 
     })
   })
   const s = (w / 2) * dir
-  face(P(x - s, z, y), P(x + s, z, y), P(x + s, z, y + h), P(x - s, z, y + h), 'ffffff', k, UV)
+  face(
+    P(x - s, z, y),
+    P(x + s, z, y),
+    P(x + s, z + h * slope, y + h),
+    P(x - s, z + h * slope, y + h),
+    'ffffff',
+    k,
+    UV,
+  )
 }
 function surface(kind) {
   const translucent = kind === 'shade',
@@ -351,6 +361,7 @@ export function complete() {
       ),
     )
     if (b.uv.length) g.setAttribute('uv', new T.Float32BufferAttribute(b.uv, 2))
+    if (b.elevation) g.translate(0, b.elevation, 0)
     g.setIndex(b.idx)
     g.computeVertexNormals()
     g.computeBoundingSphere()

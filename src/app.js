@@ -1,3 +1,6 @@
+import { follow } from './route.js'
+import { waterSurface } from './water.js'
+import { groundHeight, drop } from './levels.js'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { contactShadows } from './occlusion.js'
@@ -6,23 +9,27 @@ const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
   V = T.Vector3,
   PI = Math.PI
-const anchors = ['gate', 'courtyard', 'north', 'heshan', 'field', 'gym', 'dining', 'campus']
+const anchors = ['gate', 'courtyard', 'north', 'heshan', 'field', 'gym', 'dining', 'campus', 'pool', 'stairs']
 const requestedSpot = () => Math.max(0, anchors.indexOf(location.hash.slice(1)))
 const spots = [
-  ['南校门', '永丰路上的灰石门柱与金色校名', [13.6, 1.76, -8.96], [14.9, 3.65, 16], 61],
-  ['一号楼', '五层回廊与庭院景石', [9.45, 2.61, 18.75], [9.16, 7.32, 63], 49],
-  ['北校区', '草坪尽头的红色弧墙', [15.3, 2.17, -74], [-2.9, 5.65, -154], 45],
-  ['鹤山故园', '北门台阶前的石刻与花台', [9.6, 2.21, 9.5], [10.1, 5.14, -18], 39],
+  ['南校门', '永丰路上的灰石门柱与金色校名', [13.6, 1.76 + drop, -8.96], [14.9, 3.65 + drop, 16], 61],
+  ['一号楼', '从南门看红字景石和五层回廊', [9.45, 2.42 + drop, 17.84], [9.16, 7.32, 63], 54],
+  ['北校区', '草坪尽头的红色弧墙', [15.3, 2.17 + drop, -74], [-2.9, 5.65 + drop, -154], 45],
+  ['鹤山故园', '从中庭回看石碑背面与南校门', [9.38, 3.09, 59.86], [9.1, 3.92, 39], 60],
   ['运动场', '塑胶跑道与双色草坪', [-309, 39, 110], [-147, 7, 137], 49],
   ['体育馆', '蓝色屋顶与双侧楼梯', [-149, 1.65, 78], [-94, 8.12, 145], 39],
-  ['食堂', '玻璃圆角与挑檐下的二层外廊', [40.4, 2.32, -22.4], [64, 4.53, -49], 46],
+  ['食堂', '玻璃圆角与挑檐下的二层外廊', [40.4, 2.32 + drop, -22.4], [64, 4.53 + drop, -49], 46],
   ['全景', '隔路相望的南北校区', [326, 345, 222], [-63, 1, 14], 43],
+  ['中庭水池', '下台阶后，水池中央的假山', [21.85, 7.56, 52.14], [9, 1.38, 67], 49],
+  ['两侧台阶', '从南门内侧俯瞰景石、台阶和水池', [8.82, 21.83, 22], [9, 0.42, 47.6], 60],
 ]
 const cam = new T.PerspectiveCamera(42, 1, 0.13, 1800),
   scene = new T.Scene(),
   clock = () => performance.now(),
   canvas = $('canvas')
-let render,
+let tour = null,
+  reflect,
+  render,
   renderer,
   controls,
   sun,
@@ -129,15 +136,26 @@ function targetPose(i) {
         .multiplyScalar(1 + (r - 1) * (i === 7 && r > 1.62 ? 0.58 : 0.72))
         .add(at)
     else fov = Math.min(83, fov * Math.pow(r, 0.76))
+    if (i === 8 || i === 9)
+      eye
+        .sub(at)
+        .multiplyScalar(1 + Math.min(0.42, (r - 1) * 0.22))
+        .add(at)
+    if (i === 3) {
+      eye.y += Math.min(1, (r - 1) * 0.6)
+      eye.z += Math.min(3.95, (r - 1) * 2.2)
+      at.y -= 0.52
+    }
     if (i === 0) at.x -= Math.min(3.3, (r - 1) * 1.77)
   }
   return { eye, at, fov }
 }
 function choose(i, instant = false) {
+  if (tour !== null) endTour()
   if (walk) setWalk(false)
   current = i
   const target = targetPose(i)
-  $$('#places button').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)))
+  $$('#places button').forEach((b) => b.setAttribute('aria-pressed', String(i === Number(b.dataset.spot))))
   $('#current').textContent = spots[i][0]
   $('#caption').textContent = spots[i][1]
   const dist = target.eye.distanceTo(cam.position)
@@ -157,7 +175,7 @@ function choose(i, instant = false) {
     to: target,
     t: clock(),
     len: instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : clamp(900 + dist * 3, 1040, 2000),
-    hop: dist > 48 ? Math.min(130, dist * 0.46) : 0,
+    hop: dist > 48 ? Math.min(130, dist * 0.46) : dist > 16 ? Math.min(10, dist * 0.24) : 0,
   }
   controls.enabled = false
   if (instant) travel(clock() + 5)
@@ -193,12 +211,13 @@ function walkMove(forward, side) {
   v.y = 0
   v.normalize()
   cam.position.addScaledVector(v, forward).addScaledVector(v.cross(up), side)
-  cam.position.y = 1.78
   cam.position.x = clamp(cam.position.x, -227, 97)
   cam.position.z = clamp(cam.position.z, -218, 231)
+  cam.position.y = 1.78 + groundHeight(cam.position.x, cam.position.z)
   dirty = true
 }
 function setWalk(on) {
+  if (tour !== null) endTour()
   if (on === walk) return
   anim = null
   walk = on
@@ -207,16 +226,20 @@ function setWalk(on) {
   $('#walk').setAttribute('aria-pressed', String(on))
   $('#walk span').textContent = on ? '退出步行' : '步行'
   if (on) {
-    if (cam.position.y > 20) {
+    if (cam.position.y > 20 && current !== 9) {
       if (current === 4) cam.position.set(-200, 1.78, 97)
       else cam.position.set(10, 1.78, -5)
     }
     const v = cam.getWorldDirection(new V())
     if (current === 7) v.set(0, 0, 1)
+    if (current === 9 && cam.position.y > 7) {
+      cam.position.set(-2.4, 1.78 + drop, 32.8)
+      v.set(0, 0, 1)
+    }
     if (current === 0 && cam.position.z < 4 && Math.abs(cam.position.x - 12) < 3)
-      v.set(10 - cam.position.x, 0, 12 - cam.position.z)
+      v.set(9.6 - cam.position.x, 0, 12 - cam.position.z)
     if (current === 4) v.set(0.85, 0, 0.54)
-    cam.position.y = 1.78
+    cam.position.y = 1.78 + groundHeight(cam.position.x, cam.position.z)
     v.y = 0
     v.normalize()
     cam.lookAt(v.add(cam.position))
@@ -241,6 +264,7 @@ function gaze(dx, dy) {
   dirty = true
 }
 function changeZoom(mult) {
+  if (tour !== null) endTour()
   if (walk) {
     walkMove(mult < 1 ? 2 : -2, 0)
     return
@@ -250,7 +274,36 @@ function changeZoom(mult) {
   controls.update()
   focusShadow()
 }
+function startTour() {
+  choose(0, true)
+  tour = clock()
+  controls.enabled = false
+  cam.fov = ratio() < 0.95 ? 84 : 67
+  cam.updateProjectionMatrix()
+  $$('#places button').forEach((b) => b.setAttribute('aria-pressed', 'false'))
+  $('#tour').setAttribute('aria-pressed', 'true')
+  $('#tour span').textContent = '停止'
+  $('#current').textContent = '南门导览'
+  $('#caption').textContent = '进南门，绕过景石，沿左侧台阶下到水池'
+  if (location.protocol === 'https:' && location.hash !== '#export') history.replaceState(null, '', '#tour')
+}
+function endTour() {
+  if (tour === null) return
+  tour = null
+  current = cam.position.z > 45 ? 8 : cam.position.z > 28 ? 9 : cam.position.z > 14 ? 1 : 0
+  $('#tour').setAttribute('aria-pressed', 'false')
+  $('#tour span').textContent = '导览'
+  $('#current').textContent = spots[current][0]
+  $('#caption').textContent = spots[current][1]
+  $$('#places button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.spot) === current)))
+  if (location.protocol === 'https:' && location.hash === '#tour')
+    history.replaceState(null, '', '#' + anchors[current])
+  controls.enabled = true
+  controls.update()
+  focusShadow()
+}
 function stop() {
+  if (tour !== null) endTour()
   if (!anim) return
   anim = null
   controls.enabled = true
@@ -258,8 +311,11 @@ function stop() {
   focusShadow()
 }
 function setup() {
-  spots.forEach(([label], i) => {
+  const order = [0, 1, 9, 3, 8, 2, 6, 4, 5, 7]
+  for (const i of order) {
+    const [label] = spots[i]
     const btn = document.createElement('button')
+    btn.dataset.spot = i
     btn.innerText = label
     btn.onclick = () => {
       if (location.protocol === 'https:' && location.hash !== '#export') {
@@ -268,7 +324,8 @@ function setup() {
       choose(i)
     }
     $('#places').append(btn)
-  })
+  }
+  $('#tour').onclick = () => (tour !== null ? endTour() : startTour())
   $('#sun').onclick = () => {
     night = !night
     lighting()
@@ -280,6 +337,7 @@ function setup() {
   $('#plus').onclick = () => changeZoom(0.77)
   $('#minus').onclick = () => changeZoom(1.3)
   $('#info').onclick = () => {
+    endTour()
     $('dialog').showModal()
     keys = {}
   }
@@ -343,7 +401,7 @@ function setup() {
   }
   window.addEventListener('resize', () => {
     resize()
-    if (!walk) choose(current, true)
+    if (!walk && tour === null) choose(current, true)
     dirty = true
   })
 }
@@ -359,7 +417,10 @@ function tick(now) {
   requestAnimationFrame(tick)
   const dt = clamp((now - prev) / 1000, 0, 0.065)
   prev = now
-  if (anim) travel(now)
+  if (tour !== null) {
+    if (follow(now - tour, cam, controls.target)) endTour()
+    dirty = true
+  } else if (anim) travel(now)
   else if (walk) {
     const fw = !!(keys.KeyW || keys.ArrowUp) - !!(keys.KeyS || keys.ArrowDown),
       sd = !!(keys.KeyD || keys.ArrowRight) - !!(keys.KeyA || keys.ArrowLeft)
@@ -377,6 +438,7 @@ function tick(now) {
   }
   fog.density = 0.00016 + 0.00118 / (1 + (cam.position.y / 66) ** 2)
   sky.position.copy(cam.position)
+  reflect(cam)
   render(scene, cam)
   dirty = false
 }
@@ -403,9 +465,15 @@ async function start() {
   lights()
   model = campus()
   scene.add(model)
+  reflect = waterSurface(renderer, model, scene)
   setup()
   choose(requestedSpot(), true)
-  window.addEventListener('hashchange', () => choose(requestedSpot()))
+  const loadAnchor = () =>
+    location.hash === '#tour' && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? startTour()
+      : choose(requestedSpot())
+  if (location.hash === '#tour') loadAnchor()
+  window.addEventListener('hashchange', loadAnchor)
   tick(clock())
   $('#loader').hidden = true
   document.documentElement.dataset.ready = 'true'
@@ -415,6 +483,7 @@ async function start() {
       const copy = model.clone(),
         mats = new Map()
       for (const child of copy.children) {
+        child.visible = true
         const m = child.material
         if (!m.isMeshLambertMaterial) continue
         if (!mats.has(m))

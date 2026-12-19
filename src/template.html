@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>邛崃文昌中学 · 校园漫游</title>
-<meta name="description" content="从永丰路的南校门出发，穿过一号楼的回廊，走向操场和北校区。依据公开校照手工建模的非官方校园漫游。">
+<meta name="description" content="从南校门进来，沿红字景石两侧的台阶走到中庭水池，再看一号楼、操场和北校区。依据公开校照手工建模的非官方校园漫游。">
 <meta property="og:title" content="邛崃文昌中学 · 校园漫游"><meta property="og:image" content="https://electronic-slag.github.io/qionglai-wenchang/preview.jpg">
 <link rel="icon" href="data:,"><style>
 @font-face{font-family:Ma;src:url(data:font/woff2;base64,__FONT__) format('woff2')}
@@ -25,7 +25,7 @@ footer{position:fixed;inset:auto var(--edge) max(31px,env(safe-area-inset-bottom
 footer>div{color:white;text-shadow:0 1px 6px #141b1caf;flex:1 1 0}
 #current{font:normal 31px/1.1 Ma,serif;letter-spacing:3px}#caption{margin-top:9px;font-size:12px;letter-spacing:1px}
 #places{display:flex;align-items:center;padding:5px;gap:1px;pointer-events:auto;border-radius:40px}
-#places button{font-weight:550;font-size:14px;letter-spacing:.5px;padding:0 14px;height:44px;border-radius:27px}
+#places button{font-weight:550;font-size:14px;letter-spacing:.5px;padding:0 12px;height:44px;border-radius:27px}
 .help{text-align:right;font-size:12px;line-height:1.95;letter-spacing:.5px}.help em{font-style:normal;opacity:.81;font-size:11px}
 .walking .regular,body:not(.walking) .walkHelp,#pad{display:none}
 .walking #pad{display:grid;position:fixed;left:var(--edge);bottom:125px;grid-template-columns:repeat(3,45px);gap:5px}
@@ -35,23 +35,27 @@ dialog article{padding:29px}dialog::backdrop{background:#15222766;backdrop-filte
 dialog p{line-height:1.9;font-size:14px;margin:15px 0}dialog a{color:#903c28;text-underline-offset:4px}#close{position:absolute;right:14px;top:14px;width:33px;height:33px;border-radius:50%;font-size:23px}
 dialog small{color:#596563;display:block;font-size:12px;line-height:1.9;border-top:1px solid #8884;padding-top:10px}
 #loader{display:grid;place-content:center;gap:15px;text-align:center;z-index:5;background:#f6f3e8;font-size:13px;letter-spacing:2px}#loader b{font:36px Ma}#loader[hidden]{display:none}
-@media(max-width:1150px){.help{display:none}footer{justify-content:center}footer>div:first-child{position:absolute;bottom:77px;left:0}.walking #pad{bottom:185px}#places button{padding:0 13px}}
-@media(max-width:785px),(max-height:540px){body{--edge:14px}header{top:19px;gap:8px}h1{font-size:24px;letter-spacing:1px}header small{font-size:9px;letter-spacing:1px}.stamp{font-size:14px;padding:6px}
+@media(max-width:1150px){.help{display:none}footer{justify-content:center}footer>div:first-child{position:absolute;bottom:77px;left:0}.walking #pad{bottom:185px}#places button{padding:0 10px}}
+@media(max-width:865px),(max-height:540px){body{--edge:14px}header{top:19px;gap:8px}h1{font-size:24px;letter-spacing:1px}header small{font-size:9px;letter-spacing:1px}.stamp{font-size:14px;padding:6px}
 .tools{top:20px;gap:5px}.tools button span{display:none}.tools button,.side button,#info{padding:0;width:39px;height:39px}.side{right:12px;gap:6px;bottom:auto;top:78px}
 footer{bottom:max(18px,env(safe-area-inset-bottom))}#places{justify-content:center;display:flex;flex-wrap:wrap;border-radius:20px;padding:5px;width:100%;max-width:630px;gap:0}
 #places button{height:38px;padding:0 7px;flex:1;font-size:13px;letter-spacing:0}
 footer>div:first-child{bottom:66px}#current{font-size:26px}#caption{margin-top:5px;font-size:11px}
 .walking #pad{bottom:151px}}
-@media(max-width:610px){#places button{flex:1 0 24%;min-width:24%}footer>div:first-child{bottom:102px}.walking #pad{bottom:198px}}
+@media(max-width:680px){#places button{flex:1 0 20%;min-width:20%;padding:0 2px;font-size:12px}footer>div:first-child{bottom:102px}.walking #pad{bottom:198px}}
 @media(max-height:470px){footer>div:first-child{display:none}.walking #pad{bottom:80px}}
-@media(max-width:375px){.stamp{display:none}h1{font-size:21px}#places button{padding:0 3px;font-size:12px}}
+@media(max-width:375px){.stamp{display:none}h1{font-size:21px}#places button{padding:0 1px;font-size:11px}}
 @media(max-width:335px){.tools{gap:3px}.tools button,#info{width:32px;height:34px}h1{font-size:19px}}
 body.clean>*:not(canvas,dialog,#loader){display:none!important}
 @media(max-height:350px){.side{top:52px}}
+#tour[aria-pressed="true"] .play,#tour[aria-pressed="false"] .stop{display:none}
+@media(max-width:435px){.stamp{display:none}h1{letter-spacing:0;font-size:21px}}
+@media(max-width:365px){h1{font-size:18px}.tools button,#info{width:32px;height:34px}.tools{gap:3px}}
 </style></head><body>
 <canvas aria-label="文昌中学校园三维模型"></canvas><div class="fade"></div>
 <header><div class="stamp">鹤山<br>故园</div><div><h1>邛崃文昌中学</h1><small>校园漫游　·　非官方复原</small></div></header>
 <section class="tools">
+<button id="tour" title="从南门走到中庭水池 · 18 秒" aria-label="南门导览" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="play" d="M6 4l13 8-13 8z"/><path class="stop" d="M6 6h12v12H6z"/></svg><span>导览</span></button>
 <button id="walk" title="步行模式 · F" aria-label="切换步行模式" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M5 13l1-4 6-2 4 5 4 1M12 8l-2 7-5 6m6-7 4 2 2 6"/></svg><span>步行</span></button>
 <button id="sun" title="日光与夕照" aria-label="日光与夕照" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg><span>夕照</span></button>
 <button id="info" title="操作与参考资料" aria-label="操作与参考资料"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5h1m-1-9v.5"/></svg></button>
@@ -66,9 +70,9 @@ body.clean>*:not(canvas,dialog,#loader){display:none!important}
 <div class="help regular">拖动旋转　滚轮缩放　右键平移<br><em>按 F 步行　按 R 重置</em></div>
 <div class="help walkHelp">拖动环视　W A S D 移动<br><em>按 Esc 退出步行</em></div></footer>
 <dialog><article><button id="close" aria-label="关闭">×</button><h2>沿着永丰路，回到文昌</h2>
-<p>从南校门望向一号楼，再穿过中庭去看跑道和体育馆。隔着永丰路，北校区的红色弧墙掩映在树木之间。</p>
-<p>点底部地名切换视角。按 F 或点步行按钮，用方向键或屏幕箭头移动，拖动环视。按 R 回到当前取景点，按 H 隐藏或显示界面。步行是自由镜头，不模拟通行限制。</p>
-<p>依据校方不同时期的公开照片手工建模。以 400 米跑道为比例参照，按可见层数、窗间距与立面比例估算楼高。未见照片的背面、附楼、园林及部分题字经过简化。仅供校园外观欣赏。</p>
+<p>进南校门，迎面是红字景石。沿两侧台阶下到中庭，回头可以读到“鹤山故园　西蜀文脉”。再往一号楼走，是水池和池中的假山。</p>
+<p>点导览可从南门自动走到水池，途中点画面可停下。点底部地名切换视角。按 F 或点步行按钮，用方向键或屏幕箭头移动，拖动环视。选“两侧台阶”后按 F，再按 W 就能从景石旁下到中庭。按 R 回到当前取景点，按 H 隐藏或显示界面。步行是自由镜头，不模拟通行限制。</p>
+<p>依据公开校照和校园记忆手工建模。景石、台阶和水池的位置关系来自回忆，池形、假山造型和台阶尺寸为估算。以 400 米跑道为比例参照，按可见层数、窗间距与立面比例估算楼高。未见照片的背面、附楼、园林及部分题字经过简化。仅供校园外观欣赏。</p>
 <small>校方公开资料　<a href="http://www.qlwczx.com/h-nd-845.html" target="_blank" rel="noopener">校园全景</a> · <a href="http://www.qlwczx.com/h-nd-1595.html" target="_blank" rel="noopener">学校介绍</a> · <a href="http://www.qlwczx.com/h-nd-1688.html" target="_blank" rel="noopener">招生简章</a> · <a href="http://www.qlwczx.com/h-nd-1772.html" target="_blank" rel="noopener">校门近照</a><br>
 方位参照　Esri World Imagery　·　字体 Ma Shan Zheng<br><a href="https://github.com/electronic-slag/qionglai-wenchang" target="_blank" rel="noopener">项目与建模说明</a>　个人作品，与学校无隶属关系。</small>
 </article></dialog>

@@ -1,3 +1,5 @@
+import { courtyard } from './courtyard.js'
+import { drop } from './levels.js'
 import {
   P,
   PI,
@@ -100,12 +102,13 @@ function grounds() {
   slab(-68, 63, 320, 126, 'c3bbab', 'pave')
   slab(-143.5, 151, 169, 50, 'aeaf89', 'turf')
   slab(-174, 205, 108, 58, '69863d', 'turf')
-  // West edge follows the sports ground.
+  section('North • Grounds', drop)
   slab(22, -110, 154, 220, '769645', 'turf')
   slab(-107, -175, 104, 90, '779947', 'turf')
-  // The strip of Yongfeng Road connects the two entrances. No city blocks.
+  // Keep the small strip of road level with the south gate threshold.
+  section('Yongfeng • Road', drop)
+  box(-3, 5.54, -drop, 190, 11.1, drop + 0.029, 'afaa9a')
   rect(-3, 0, 0.066, 190, 15.8, '747575', 'road')
-  rect(-168, 137, 0.084, 108, 185, '729040', 'turf')
   for (let k of [-1, 1]) {
     rect(-1, 9.29 * k, 0.078, 190, 3, 'a6a49a', 'pave')
     for (let x = -88; x < 87; x += 10) if (x < -8 || x > 28) rect(x, k * 3.98, 0.089, 5, 0.123, 'efe9d8')
@@ -115,18 +118,23 @@ function grounds() {
       tree(x, -11.2, 8.25 + rand() * 4, 3.06, false, 0.09, true)
       lamp(x, -9.7, -PI / 2)
     }
-  // Grounds of both halves are shaped separately to leave out adjacent properties
+  section('North • Grounds', drop)
   rect(5, -65, 0.08, 118, 91, '739644', 'turf')
   rect(10, -167, 0.068, 174, 49, 'b9b39f', 'pave')
   rect(-131, -165, 0.071, 55, 51, 'baada1', 'pave')
   rect(68, -64, 0.087, 60, 65, 'c8c0ad', 'pave')
+  section('Grounds')
+  rect(-168, 137, 0.084, 108, 185, '729040', 'turf')
   rect(70, 62, 0.071, 41, 95, '79953c', 'turf')
   rect(-207, 40, 0.067, 38, 57, '7b9143', 'turf')
   rect(-96, 25, 0.092, 140, 19, '729243', 'turf')
   rect(-5, 114, 0.11, 177, 14, '729144', 'turf')
   rect(-24, 70, 0.082, 40, 31, '879c44', 'turf')
+  section('North • Grounds', drop)
+  rect(11, -15, 0.12, 29, 8.6, 'bdb9ad', 'pave')
   road(
     [
+      [13, -18],
       [10, -34],
       [17, -48],
       [19, -61],
@@ -162,6 +170,7 @@ function grounds() {
     ],
     4.5,
   )
+  section('Grounds')
   road(
     [
       [53, 22],
@@ -170,6 +179,7 @@ function grounds() {
     ],
     4,
   )
+  section('North • Grounds', drop)
   for (let i = 0; i < 6; i++) {
     const p = [
       [10, -49],
@@ -206,10 +216,12 @@ function grounds() {
   }
   for (let x = -77; x < -48; x += 9)
     for (let z = -191; z < -138; z += 12) tree(x + rand() * 4, z, 8 + rand() * 6, 3.85, false, 0.12, true)
+  section('Grounds')
   for (let x = -50; x < 89; x += 7) tree(x, 115, 9 + rand() * 4.4, 3.65, false, 0.09, true)
   for (let z = 21; z < 118; z += 9.3) tree(90, z, 9 + rand() * 4.4, 4.33, false, 0.1, true)
   for (let z = 34; z < 111; z += 12) tree(57, z, 6.2 + rand() * 4.2, 2.66, false, 0.1, true)
   for (let x = -206; x < -23; x += 9.1) tree(x, 22, 8 + rand() * 3.8, 3.79, false, 0.1, true)
+  section('North • Grounds', drop)
   for (let x = -34; x <= 59; x += 7.5) if (Math.abs(x) > 11) bush(x, -133, 0.1, 0.97)
   for (const x of [-11, 32]) for (let i = 0; i < 4; i++) bush(x + rand() * 3, -51 - i * 13, 0.1, 0.93 + rand())
   for (let j = 0; j < 8; j++) {
@@ -224,9 +236,10 @@ function grounds() {
   for (let x = -24; x >= -44; x -= 8)
     for (let z = -78; z >= -126; z -= 12) tree(x + rand() * 3, z, 6 + rand() * 4, 2.95, false, 0.12, true)
   for (const x of [-7.6, 1.3, 22.3, 28.7]) {
-    tree(x, -22.55, 10.9 + rand() * 3, 3.68, false, 1.24)
-    tree(x - 1.8, -32.3, 11.35 + rand() * 3.3, 4.28, false, 1.24)
+    tree(x, -22.55, 10.9 + rand() * 3, 3.68, false, 0.115)
+    tree(x - 1.8, -32.3, 11.35 + rand() * 3.3, 4.28, false, 0.115)
   }
+  section('Grounds')
   for (let z = 32; z <= 103; z += 11) tree(-75.4, z, 5.8 + rand() * 2, 2.73, false, 0.12, true)
   border([
     [-9, 11],
@@ -243,6 +256,7 @@ function grounds() {
     [92, 11],
     [40, 11],
   ])
+  section('North • Grounds', drop)
   border([
     [-9, -11],
     [-53, -11],
@@ -264,5 +278,6 @@ export function campus() {
   north()
   sports()
   basin()
+  courtyard()
   return complete()
 }

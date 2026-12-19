@@ -1,3 +1,4 @@
+import { drop } from './levels.js'
 import {
   P,
   PI,
@@ -173,58 +174,15 @@ export function south() {
   rect(9, 55, 0.111, 55.4, 83, 'bcb8ad', 'pave')
   rect(9, 51, 0.131, 20, 78, 'd1cbbf', 'pave')
   for (const x of [-1.4, 19.4]) rect(x, 51, 0.138, 0.22, 76, '807976')
-  box(9, 44, 0.14, 15.1, 9.85, 0.23, 'b8987b', 'granite')
-  box(9, 44, 0.37, 14.45, 9.33, 0.19, 'd5b99b', 'granite')
-  rect(9, 44, 0.57, 13.98, 8.8, '57732d', 'turf')
-  lump(9, 44, 0.55, 2.09, 1.55, 4.6, '918c81', 13, true)
-  for (let i = 0; i < 35; i++) {
-    const x = i % 2 ? 3 + rand() * 3.6 : 11 + rand() * 4
-    bush(
-      x,
-      40.6 + rand() * 6.6,
-      0.58,
-      0.39 + rand() * 0.66,
-      i % 7 === 0 ? '842642' : pick(['b5df52', '82ab46', '729844']),
-    )
-  }
-  hedge(2.32, 39.95, 15.56, 39.95, 0.4, 0.44, 'b3de57', 0.52)
-  for (let i = 0; i < 1150; i++) {
-    let x = 2.32 + rand() * 13.2,
-      z = 39.74 + rand() * 0.56,
-      h = 0.79 + rand() * 0.33
-    face(
-      P(x - 0.037, z, 0.58),
-      P(x + 0.034, z, 0.58),
-      P(x + 0.13 * sin(i * 31), z + 0.13 * cos(i), h),
-      null,
-      pick(['567c21', '769833', '93aa3e', 'aec449']),
-      'two',
-    )
-  }
-  rod(4.27, 40.39, 0.52, 4.27, 40.39, 1.32, 0.035, 'faf0d1')
-  for (let i = 0; i < 22; i++) {
-    let a = (PI * i) / 11,
-      b = (PI * (i + 1)) / 11
-    face(
-      P(4.27, 40.39, 1.36),
-      P(4.27 + 0.287 * cos(b), 40.39, 1.36 + 0.284 * sin(b)),
-      P(4.27 + 0.287 * cos(a), 40.39, 1.36 + 0.284 * sin(a)),
-      null,
-      'fff8e5',
-    )
-  }
-  box(4.27, 40.36, 1.26, 0.45, 0.04, 0.062, 'b23820')
-  for (let j = 0; j < 3; j++) box(4.15 + j * 0.12, 40.36, 1.4, 0.064, 0.045, 0.083, '53516b')
-  palm(12.96, 42, 0.54, 1.75)
-  palm(5.17, 45.2, 0.53, 1.6)
   for (let side of [-1, 1]) {
     const x = side === 1 ? 32 : -11.6
     for (let i = 0; i < 3; i++) {
       const z = 48 + 14 * i
-      box(x, z, 0.142, 5.55, 5.55, 0.32, 'baa593')
-      rect(x, z, 0.48, 5.25, 5.25, '6a904d', 'turf')
+      const trunkX = i === 2 && side < 0 ? -5.9 : x
+      box(trunkX, z, 0.142, 5.55, 5.55, 0.32, 'baa593')
+      rect(trunkX, z, 0.48, 5.25, 5.25, '6a904d', 'turf')
       tree(
-        i === 2 && side < 0 ? -5.9 : x,
+        trunkX,
         z,
         i === 2 && side < 0 ? 18.9 : 6.58 + rand() * 2.3,
         i === 2 && side < 0 ? 5.83 : 3.28,
@@ -233,7 +191,7 @@ export function south() {
       )
     }
     for (let j = 0; j < 5; j++)
-      local(x - side * 3.5, 40 + j * 3.2, side > 0 ? PI / 2 : -PI / 2, () => {
+      local(x - side * 3.5, 48 + j * 3.2, side > 0 ? PI / 2 : -PI / 2, () => {
         for (let k of [-1, 1]) rod(k * 1.24, -0.41, 0.17, k * 1.24, 0.18, 1.91, 0.04, '70767b')
         box(0, 0, 0.69, 3.35, 0.089, 1.39, 'e7e8dc')
         box(0, 0.052, 1.84, 3.28, 0.018, 0.18, 'ad3932')
@@ -273,13 +231,13 @@ function redHall() {
   for (let i = 0; i < 5; i++) box(0, -144 + i * 0.48, 0.11, 17.7, 0.49, 0.77 - i * 0.14, 'a99f92')
 }
 export function north() {
-  section('North • Academic court')
+  section('North • Academic court', drop)
   gallery(-8, -179, 0, 12, 4.63, 4, 11.5, { col: 'f8f4e8', solid: true })
   gallery(-36, -163, -PI / 2, 7, 4.5, 4, 10, { col: 'f7f1e6', solid: true })
   gallery(34, -162, 0, 6, 4.53, 4, 11.3, { col: 'f4eee1', solid: true })
   gallery(44, -176, PI / 2, 4, 4.51, 4, 9, { col: 'f6f3e8' })
   redHall()
-  section('North • Dining hall')
+  section('North • Dining hall', drop)
   local(68, -67, 0, () => {
     // Covered gallery, two-storey glazing and the rounded bay at the east end.
     const ivory = 'fff9ed',

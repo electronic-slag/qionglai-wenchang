@@ -1,3 +1,4 @@
+import { drop } from './levels.js'
 import { P, PI, cos, sin, rand, pick, tint, face, box, rod, rect, local, lump, sign, section } from './kit.js'
 import { ao, tree, bush, palm, hedge, lamp } from './garden.js'
 import { windowBay, fenceBay } from './academic.js'
@@ -49,9 +50,17 @@ function wallUnit(x, z, w, idx) {
   }
 }
 export function entrance() {
-  section('Yongfeng • South gate')
+  section('Yongfeng • South gate', drop)
   // Facing south, positive x is on the left of the visitor.
-  rect(6, 13, 0.158, 62, 11, 'b1aa9e', 'pave')
+  box(12.5, 14.94, -drop, 55, 8.14, drop + 0.106, 'a79e91', 'pave')
+  rect(12.5, 14.94, 0.158, 55, 8.14, 'b1aa9e', 'pave')
+  // Short shoulders connect the elevated threshold to the paths beside the wings.
+  for (const [a, b] of [
+    [-15, -11],
+    [29, 40],
+  ]) {
+    face(P(a, 24, 0.14 - drop), P(b, 24, 0.14 - drop), P(b, 19, 0.16), P(a, 19, 0.16), 'c2baac', 'pave')
+  }
   for (const x of [3.9, 16.1, 27.4]) post(x, 11.7, 1.96, 7.34, 1.96)
   box(4.58, 10.688, 2.78, 0.57, 0.079, 0.78, '443950')
   box(3.23, 10.688, 2.92, 0.59, 0.079, 0.41, 'dedfd8')
@@ -70,7 +79,7 @@ export function entrance() {
   for (let i = 0; i < 39; i++) box(-4.32 + i * 0.22, 13.58, 3.9, 0.041, 4.14, 0.096, '709cc0')
   for (const x of [3.9, 16.1, 27.4]) {
     box(x, 15.12, 5.62, 1.76, 5.49, 1.89, '616268', 'granite')
-    box(x, 17.21, 0.085, 1.58, 1.31, 5.55, '595b60', 'granite')
+    post(x, 17.21, 1.94, 7.34, 1.45)
     ao(x, 11.9, 4.1, 4.7, 0.183)
   }
   box(14.39, 11.88, 0.135, 1.55, 1.8, 5.22, '676971', 'granite', 0.8)
@@ -104,6 +113,8 @@ export function entrance() {
   wallUnit(37.4, 11.7, 6.18, 0)
   box(0.04, 16.66, 0, 8.74, 5.05, 3.54, 'dbd6c8', 'plaster')
   for (let k = 0; k < 3; k++) windowBay(-1.82 + 2.14 * k, 14.1, 1, 1.97, 1.67, -1, 2)
+  for (let k = 0; k < 3; k++) windowBay(-2.75 + 2.14 * k, 19.23, 1, 1.97, 1.67, 1, 2)
+  box(-0.8, 19.31, 2.81, 4.21, 0.14, 0.59, 'a83121')
   box(0.04, 16.3, 3.55, 9.4, 5.85, 0.31, '537795')
   box(0.04, 14.46, 3.87, 9.2, 0.75, 0.15, '7398b1')
   local(5.68, 15.2, 0, () => {
@@ -135,43 +146,11 @@ export function entrance() {
       box(k * 0.51, -0.15, 0.95, 0.04, 0.078, 0.046, '533a27')
     }
   })
-  for (let x of [18.6, 25.8, 34.1, 41.6]) tree(x, 18.6, 9.3 + rand() * 2, 3.5, true, 0.12)
+  for (let x of [20.5, 22.9, 34.1, 39.6]) tree(x, 18.6, 9.3 + rand() * 2, x < 26 ? 2.79 : 3.5, true, 0.12)
   for (let x of [53, 62, 70, 78]) tree(x, 14, 11, 4.4, false, 0.12)
   tree(-10, 17.9, 11.6, 4.3, false, 0.12)
-  // Pedestrian connection between the two school entrances
+  // The crosswalk in front of the south gate
   rect(15, 0, 0.075, 11, 16, '786f63', 'road')
   for (let i = -6; i <= 6; i++) rect(15, i * 1.18, 0.097, 10.96, 0.54, 'd9d5c9', 'road')
   for (let k of [-1, 1]) rect(0, k * 7.15, 0.084, 145, 0.13, 'fff7de')
-  section('North • Heshan')
-  rect(10, -22, 0.121, 46, 26, 'b0ada6', 'pave')
-  for (let i = 0; i < 7; i++) box(10, -11 - i * 0.49, 0.123, 38, 0.52, 0.16 * (1 + i), '948f86')
-  box(10, -24, 0.05, 37.7, 20, 1.182, 'beb6a5', 'pave')
-  box(10, -14, 0.24, 11, 5.7, 2.06, 'c2a18c', 'granite')
-  box(10, -11.1, 0.64, 10.27, 0.075, 1.35, 'd9c5ae', 'granite')
-  box(10, -11.03, 0.51, 10.92, 0.105, 0.13, 'b38973')
-  sign('鹤山故园  西蜀文脉', 10, -11.02, 0.87, 9.13, 0.92, 'ae3728')
-  lump(10, -14.65, 2.25, 1.93, 1.21, 3.54, '877666', 12, true)
-  hedge(5.23, -11.93, 14.88, -11.93, 0.78, 0.45, 'adc852', 2.24)
-  for (let x of [6, 8.3, 12.1, 14.22]) bush(x, -13.49, 2.24, 1.24, '5a713a')
-  palm(5.75, -14.82, 2.24, 1.77)
-  palm(14.61, -14.14, 2.24, 1.45)
-  for (const x of [-4, 24]) {
-    box(x, -17.8, 1.74, 5.4, 0.25, 2.08, '8e4626')
-    box(x, -17.64, 1.87, 5.06, 0.12, 1.68, 'f2e8d4')
-    box(x, -17.55, 3.33, 4.97, 0.07, 0.2, 'bb4d31')
-    for (let k of [-1, 0, 1]) {
-      box(x + k * 1.55, -17.563, 2.07, 1.38, 0.054, 1.06, k === 1 ? 'cfaa7a' : k === 0 ? '91a99a' : 'b2b2a1')
-      for (let r = 0; r < 4; r++)
-        box(x + k * 1.55, -17.524, 2.21 + r * 0.135, 1.11 - r * 0.096, 0.023, 0.036, 'efe7ce')
-    }
-    for (let k of [-1, 1]) box(x + k * 2.45, -17.83, 1.2, 0.15, 0.22, 2.7, '684430')
-  }
-  for (let x of [-4, 6.6, 17.1, 27.7]) {
-    post(x, -21, 1.8, 8.74, 1.95)
-    box(x, -24.1, 7.2, 1.66, 5, 1.6, '5c5d61', 'granite')
-    box(x, -25.88, 1.18, 1.39, 1.4, 6.17, '676463', 'granite')
-  }
-  for (let i = 0; i < 7; i++) box(10, -34.2 - i * 0.47, 0.12, 37.6, 0.52, (7 - i) * 0.156, 'b5ac9e')
-  lamp(-8, -15.9, 0, 1.24)
-  lamp(29, -16, PI, 1.23)
 }

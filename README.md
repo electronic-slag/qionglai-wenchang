@@ -1,8 +1,10 @@
 # 邛崃文昌中学 · 校园漫游
 
-[打开三维校园](https://electronic-slag.github.io/qionglai-wenchang/)　·　[下载离线网页、GLB 模型和 24 秒视频](https://github.com/electronic-slag/qionglai-wenchang/releases/latest)
+[打开三维校园](https://electronic-slag.github.io/qionglai-wenchang/)　·　[下载离线网页、GLB 模型和 30 秒视频](https://github.com/electronic-slag/qionglai-wenchang/releases/latest)
 
-从永丰路 128 号的斑马线出发。透过灰石门柱能看见一号楼的中庭景石，转身是“鹤山故园　西蜀文脉”石刻。模型只保留南北校区和两座校门之间的一小段路。
+从永丰路 128 号的斑马线出发。进南门先看到刻有红字的景石，绕到两侧，沿台阶向下到达中庭平台。回望南门可读到“鹤山故园　西蜀文脉”。往一号楼走，水池中间是另一座假山。
+
+[播放 18 秒南门导览](https://electronic-slag.github.io/qionglai-wenchang/#tour)　·　[俯瞰两侧台阶](https://electronic-slag.github.io/qionglai-wenchang/#stairs)　·　[从中庭回望](https://electronic-slag.github.io/qionglai-wenchang/#heshan)　·　[水池与假山](https://electronic-slag.github.io/qionglai-wenchang/#pool)
 
 [![文昌中学南校门的三维渲染图](docs/preview.jpg)](https://electronic-slag.github.io/qionglai-wenchang/)
 
@@ -10,14 +12,14 @@
 
 | 想做什么 | 操作 |
 | --- | --- |
-| 看一号楼、北校区或体育馆 | 点底部的地名，八个视角可以随时切换。在线版复制地址就能分享选中的取景点 |
+| 看一号楼、北校区或体育馆 | 点底部的地名，十个视角可以随时切换。在线版复制地址就能分享选中的取景点 |
 | 转动或拉近 | 鼠标拖动旋转，右键拖动平移，滚轮缩放。手机用单指拖动、双指平移或捏合 |
 | 在校园里走 | 按 F 或点“步行”，用 WASD、方向键或屏幕箭头移动，拖动环顾，按 Esc 退出 |
 | 拍一张图 | 点“夕照”切换光线。按 H 隐藏或显示界面，R 回到当前视角 |
 
-步行使用自由镜头，可以穿过物体。网页需要 WebGL 2。模型、字形和程序都内嵌在 HTML 中，离线可用。
+点击“导览”可沿景石左侧自动走到水池，点画面即可停下。从“两侧台阶”按 F 和 W 可亲自沿另一侧走下台阶。步行使用自由镜头，可以穿过物体。网页需要 WebGL 2。模型、字形和程序都内嵌在 HTML 中，离线可用。
 
-![一号楼中庭、北校区、运动场和体育馆的模型截图](docs/views.jpg)
+![红字景石、台阶、南门内侧石刻和中庭水池的三维渲染图](docs/views.jpg)
 
 ## 从照片到模型
 
@@ -26,8 +28,10 @@
 | [2019 年校园介绍](http://www.qlwczx.com/h-nd-845.html) | 一号楼五层回廊、不对称的两翼、景石花台、北校区弧形立面、食堂、体育馆和南门 |
 | [2022 年体育社团活动](http://www.qlwczx.com/h-nd-1348.html) | 运动场地和球架的色彩及尺度关系 |
 | [2024 年学校介绍](http://www.qlwczx.com/h-nd-1595.html) | 南北校区、400 米塑胶跑道、双色草坪、校训和办学理念 |
-| [2025 年招生简章](http://www.qlwczx.com/h-nd-1688.html) | 北门石刻、台阶、运动场旁教学楼和主席台 |
+| [2025 年招生简章](http://www.qlwczx.com/h-nd-1688.html) | 南门内侧石刻、两侧台阶、运动场旁教学楼和主席台 |
 | [2026 年招聘公告](http://www.qlwczx.com/h-nd-1772.html) | 门柱、蓝色门牌、校名、门内景石和绿化的前后关系 |
+
+**1.1 位置校正**　根据熟悉校园的人提供的现场记忆，原先放在北侧的石刻应在南门内，从中庭向南门回望可见。两侧阶梯向下通往中庭，水池假山与红字景石分处两地。台阶按七级、总高差约 1.09 米试建，池形、池沿、假山和绿植按描述和场地比例推定。北校区入口只保留通道和铺地。
 
 以米为场景单位，用 400 米跑道确定大致比例，再以照片里的层数、开间、窗高和屋面轮廓估算建筑尺寸。跑道采用约 84.39 米的直道和 36.5 米的内缘半径，教学楼按每层约 3.65 米建模。楼高没有额外拉伸。建筑相对方位参考 [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9)。
 
@@ -42,7 +46,7 @@ npm ci
 npm run build
 ```
 
-浏览器打开 `docs/index.html` 即可。GitHub Pages 从 `main` 分支的 `/docs` 发布。模型按场景拆分在 `src/entrance.js`、`academic.js`、`sports.js`、`site.js` 和 `garden.js`。几何构件的坐标参数依次为东西方向、南北方向、高度。
+浏览器打开 `docs/index.html` 即可。GitHub Pages 从 `main` 分支的 `/docs` 发布。模型按场景拆分在 `src/entrance.js`、`academic.js`、`sports.js`、`site.js`、`courtyard.js` 和 `garden.js`。几何构件的坐标参数依次为东西方向、南北方向、高度。
 
 需要重新导出时，打开 `docs/index.html#export`，加载后在开发者控制台运行 `await window.exportCampus()`。GLB 包含几何、顶点色、树叶和标牌贴图。网页中的天空、灯光、相机及程序材质效果由浏览器实时计算。
 
