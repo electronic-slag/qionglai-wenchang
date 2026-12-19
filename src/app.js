@@ -1,6 +1,6 @@
 import { follow } from './route.js'
 import { waterSurface } from './water.js'
-import { groundHeight, drop } from './levels.js'
+import { groundHeight, drop, laneZ } from './levels.js'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { contactShadows } from './occlusion.js'
@@ -9,7 +9,20 @@ const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
   V = T.Vector3,
   PI = Math.PI
-const anchors = ['gate', 'courtyard', 'north', 'heshan', 'field', 'gym', 'dining', 'campus', 'pool', 'stairs']
+const anchors = [
+  'gate',
+  'courtyard',
+  'north',
+  'heshan',
+  'field',
+  'gym',
+  'dining',
+  'campus',
+  'pool',
+  'stairs',
+  'aerial',
+  'lane',
+]
 const requestedSpot = () => Math.max(0, anchors.indexOf(location.hash.slice(1)))
 const spots = [
   ['南校门', '永丰路上的灰石门柱与金色校名', [13.6, 1.76 + drop, -8.96], [14.9, 3.65 + drop, 16], 61],
@@ -22,6 +35,8 @@ const spots = [
   ['全景', '隔路相望的南北校区', [326, 345, 222], [-63, 1, 14], 43],
   ['中庭水池', '下台阶后，水池中央的假山', [21.85, 7.56, 52.14], [9, 1.38, 67], 49],
   ['两侧台阶', '从南门内侧俯瞰景石、台阶和水池', [8.82, 21.83, 22], [9, 0.42, 47.6], 60],
+  ['航拍对照', '左侧是中庭，粉楼旁是升旗台和篮球场', [-22.6, 66, -43], [-60, 1.06, 61], 44.2],
+  ['校内小路', '沿围墙内的两排车位走向篮球场', [-20.8, 6.91, 23.5], [-53, 3.35, 26.6], 58],
 ]
 const cam = new T.PerspectiveCamera(42, 1, 0.13, 1800),
   scene = new T.Scene(),
@@ -124,7 +139,12 @@ function targetPose(i) {
     eye = new V(...a[2]),
     at = new V(...a[3])
   let fov = a[4]
-  if (ratio() < 1.3) {
+  if (i === 10 && ratio() < 1.3) {
+    // Keep both roofs and both parking rows in the portrait crop.
+    eye.set(-32, 75, -21)
+    at.set(-46, 0, 57)
+    fov = Math.min(82, 55 / Math.pow(ratio(), 0.4))
+  } else if (ratio() < 1.3) {
     let r = clamp(1.3 / ratio(), 1, 3.2)
     if (i === 7 && r > 1.62) {
       eye.set(-132, 511, 376)
@@ -226,12 +246,16 @@ function setWalk(on) {
   $('#walk').setAttribute('aria-pressed', String(on))
   $('#walk span').textContent = on ? '退出步行' : '步行'
   if (on) {
-    if (cam.position.y > 20 && current !== 9) {
+    if (cam.position.y > 20 && current !== 9 && current !== 10 && current !== 11) {
       if (current === 4) cam.position.set(-200, 1.78, 97)
       else cam.position.set(10, 1.78, -5)
     }
     const v = cam.getWorldDirection(new V())
     if (current === 7) v.set(0, 0, 1)
+    if ((current === 10 || current === 11) && cam.position.y > 4) {
+      cam.position.set(-22, 1.78, laneZ)
+      v.set(-1, 0, 0)
+    }
     if (current === 9 && cam.position.y > 7) {
       cam.position.set(-2.4, 1.78 + drop, 32.8)
       v.set(0, 0, 1)
@@ -311,7 +335,7 @@ function stop() {
   focusShadow()
 }
 function setup() {
-  const order = [0, 1, 9, 3, 8, 2, 6, 4, 5, 7]
+  const order = [0, 1, 9, 3, 8, 10, 11, 4, 5, 2, 6, 7]
   for (const i of order) {
     const [label] = spots[i]
     const btn = document.createElement('button')

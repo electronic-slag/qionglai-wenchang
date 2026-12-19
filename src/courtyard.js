@@ -1,6 +1,8 @@
 import { PI, P, cos, sin, rand, pick, tint, face, box, rod, rect, local, lump, sign, section } from './kit.js'
 import { bush, hedge, tree, lamp, palm, ao } from './garden.js'
 import {
+  laneHalfWidth,
+  laneZ,
   drop,
   rise,
   steps,
@@ -19,9 +21,20 @@ function forecourt() {
   rect(axis, (19 + stairTop) / 2, 0.144, 2 * terraceHalfWidth, stairTop - 19, 'c8c1b6', 'pave')
   for (let s of [-1, 1]) {
     rect(axis + 10.4 * s, 30.3, 0.158, 0.19, 22.6, '8b8173')
-    box(axis + s * (terraceHalfWidth - 0.64), 31.95, 0.13, 1.28, 19.32, 0.36, 'aa9b88', 'granite')
-    hedge(axis + 19.32 * s, 22.64, axis + 19.32 * s, 40.9, 0.68, 0.57, '9cbe65', 0.51)
-    tree(axis + 19 * s, 26, 8.55, 3.85, false, 0.48)
+    // Stop the west planter short of the ramp to the parking lane.
+    const start = s < 0 ? laneZ + laneHalfWidth + 0.52 : 22.29
+    box(
+      axis + s * (terraceHalfWidth - 0.64),
+      (start + stairTop) / 2,
+      0.13,
+      1.28,
+      stairTop - start,
+      0.36,
+      'aa9b88',
+      'granite',
+    )
+    hedge(axis + 19.32 * s, start + 0.35, axis + 19.32 * s, 40.9, 0.68, 0.57, '9cbe65', 0.51)
+    tree(axis + 19 * s, s < 0 ? 29.75 : 26, 8.55, 3.85, false, 0.48)
     tree(axis + 18.9 * s, 36.3, 8.15, 3.18, false, 0.48)
     lamp(axis + 14.97 * s, 38.1, s === 1 ? PI : 0, 0.15)
     const x = axis + 16.85 * s

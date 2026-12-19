@@ -1,6 +1,12 @@
 # 邛崃文昌中学 · 校园漫游
 
-[打开三维校园](https://electronic-slag.github.io/qionglai-wenchang/)　·　[下载离线网页、GLB 模型和 30 秒视频](https://github.com/electronic-slag/qionglai-wenchang/releases/latest)
+[打开三维校园](https://electronic-slag.github.io/qionglai-wenchang/)　·　[下载离线网页、GLB 模型和 36 秒视频](https://github.com/electronic-slag/qionglai-wenchang/releases/latest)
+
+[航拍对照](https://electronic-slag.github.io/qionglai-wenchang/#aerial)　·　[沿校内小路走向篮球场](https://electronic-slag.github.io/qionglai-wenchang/#lane)
+
+中庭旁的坡顶楼和球场旁的粉色教学楼之间留有通道。往球场看，升旗台就在粉楼一端。沿粉楼前的小路走，两侧都有停车位，围墙外是永丰路。
+
+[![航拍视角、两栋楼之间的通道、从球场回看升旗台、围墙内的停车位](docs/courts.jpg)](https://electronic-slag.github.io/qionglai-wenchang/#aerial)
 
 从永丰路 128 号的斑马线出发。进南门先看到刻有红字的景石，绕到两侧，沿台阶向下到达中庭平台。回望南门可读到“鹤山故园　西蜀文脉”。往一号楼走，水池中间是另一座假山。
 
@@ -12,12 +18,12 @@
 
 | 想做什么 | 操作 |
 | --- | --- |
-| 看一号楼、北校区或体育馆 | 点底部的地名，十个视角可以随时切换。在线版复制地址就能分享选中的取景点 |
+| 看一号楼、北校区或体育馆 | 点底部的地名，十二个视角可以随时切换。在线版复制地址就能分享选中的取景点 |
 | 转动或拉近 | 鼠标拖动旋转，右键拖动平移，滚轮缩放。手机用单指拖动、双指平移或捏合 |
 | 在校园里走 | 按 F 或点“步行”，用 WASD、方向键或屏幕箭头移动，拖动环顾，按 Esc 退出 |
 | 拍一张图 | 点“夕照”切换光线。按 H 隐藏或显示界面，R 回到当前视角 |
 
-点击“导览”可沿景石左侧自动走到水池，点画面即可停下。从“两侧台阶”按 F 和 W 可亲自沿另一侧走下台阶。步行使用自由镜头，可以穿过物体。网页需要 WebGL 2。模型、字形和程序都内嵌在 HTML 中，离线可用。
+从“航拍对照”或“校内小路”按 F，再按住 W 就能沿路走向篮球场。点击“导览”可从南门绕过景石，沿台阶走到中庭水池，点画面即可停下。步行使用自由镜头，可以穿过物体。网页需要 WebGL 2。模型、字形和程序都内嵌在 HTML 中，离线可用。
 
 ![红字景石、台阶、南门内侧石刻和中庭水池的三维渲染图](docs/views.jpg)
 
@@ -30,6 +36,8 @@
 | [2024 年学校介绍](http://www.qlwczx.com/h-nd-1595.html) | 南北校区、400 米塑胶跑道、双色草坪、校训和办学理念 |
 | [2025 年招生简章](http://www.qlwczx.com/h-nd-1688.html) | 南门内侧石刻、两侧台阶、运动场旁教学楼和主席台 |
 | [2026 年招聘公告](http://www.qlwczx.com/h-nd-1772.html) | 门柱、蓝色门牌、校名、门内景石和绿化的前后关系 |
+
+**1.2 球场旁的两栋楼与校内小路**　根据补充的航拍标注，以中庭和升旗台为参照，调整了两栋楼的朝向、长度和间距。四层楼保留深色坡顶和临路的小平顶，五层粉楼补上横窗、白色竖柱、屋顶水箱和楼梯间。后排教学楼增加圆窗。运动场一侧调整了升旗台、篮球场配色和体育馆弧顶。两栋楼之间没有连廊。楼间距、车道宽度、坡道、车位数量、车辆和绿化布局均按照片或场地条件估算。
 
 **1.1 位置校正**　根据熟悉校园的人提供的现场记忆，原先放在北侧的石刻应在南门内，从中庭向南门回望可见。两侧阶梯向下通往中庭，水池假山与红字景石分处两地。台阶按七级、总高差约 1.09 米试建，池形、池沿、假山和绿植按描述和场地比例推定。北校区入口只保留通道和铺地。
 
@@ -46,7 +54,7 @@ npm ci
 npm run build
 ```
 
-浏览器打开 `docs/index.html` 即可。GitHub Pages 从 `main` 分支的 `/docs` 发布。模型按场景拆分在 `src/entrance.js`、`academic.js`、`sports.js`、`site.js`、`courtyard.js` 和 `garden.js`。几何构件的坐标参数依次为东西方向、南北方向、高度。
+浏览器打开 `docs/index.html` 即可。GitHub Pages 从 `main` 分支的 `/docs` 发布。模型按场景拆分在 `src/entrance.js`、`academic.js`、`west.js`、`lane.js`、`sports.js`、`site.js`、`courtyard.js` 和 `garden.js`。几何构件的坐标参数依次为东西方向、南北方向、高度。
 
 需要重新导出时，打开 `docs/index.html#export`，加载后在开发者控制台运行 `await window.exportCampus()`。GLB 包含几何、顶点色、树叶和标牌贴图。网页中的天空、灯光、相机及程序材质效果由浏览器实时计算。
 

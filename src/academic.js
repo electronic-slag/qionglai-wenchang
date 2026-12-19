@@ -1,3 +1,4 @@
+import { pinkBlock, stairEnd, rearStairs } from './west.js'
 import { drop } from './levels.js'
 import {
   P,
@@ -145,14 +146,19 @@ export function south() {
   // The rear is a five-storey gallery. Two different wings face each other.
   gallery(9, 96, PI, 9, 4.9, 5, 11.8, { wide: true })
   gallery(45, 61, PI / 2, 14, 4.9, 5, 12.5, { blank: true, hip: false, pink: true })
-  gallery(-24, 59, -PI / 2, 12, 4.76, 4, 11.8, { blank: true, hip: true })
-  gallery(-43, 52, PI, 5, 4.86, 5, 15.8, { pink: true, hip: false })
-  gallery(-32, 95, PI, 8, 4.86, 5, 11.9, { pink: true, hip: false })
+  section('South • Courtyard west wing')
+  gallery(-22.3, 67.64, -PI / 2, 9, 4.41, 4, 10.6, { blank: true, hip: true, roof: '48433c' })
+  stairEnd()
+  pinkBlock()
+  section('South • Rear gallery')
+  gallery(-37.9, 95.65, PI, 9, 4.79, 5, 11.9, { solid: true, hip: false, col: 'f1eddf' })
+  rearStairs()
+  section('South • Hall 1')
   bridge(35.1, 91, 7.65)
   box(35.27, 93, 0.26, 7.14, 6, 20.55, 'e7ddc9', 'plaster')
   box(35.27, 93, 20.79, 7.4, 6.23, 0.31, 'ada393')
   for (let i = 0; i < 5; i++) windowBay(35.47, 89.92, 1.1 + i * 3.65, 3.49, 2.15, -1, 3)
-  bridge(-15.8, 87.5, 5.4, 4)
+  bridge(-14.48, 88.86, 4.74, 4)
   box(9, 89.76, 10.98, 17.6, 0.32, 1.74, 'cd8064', 'plaster')
   sign('自主 探究 合作 实践', 9, 89.57, 11.17, 16.58, 1.42, 'f6d082', -1)
   // East staircase and raised tiled parapet
@@ -160,10 +166,6 @@ export function south() {
   sign('诚信做人', 44.3, 24.2, 8.76, 1.72, 10, 'ffdf8e', -1, true)
   sign('笃学励志', 46.67, 24.2, 7.35, 1.72, 10, 'ffdf8e', -1, true)
   for (let i = 0; i < 5; i++) for (let a of [40.8, 42]) windowBay(a, 24.19, i * 3.65 + 1.38, 0.51, 1.87, -1, 1)
-  box(-19, 29, 0.18, 12, 5.36, 15.25, 'e9d2b4', 'plaster')
-  for (let i = 0; i < 4; i++)
-    for (const x of [-21, -20, -19, -18]) windowBay(x, 26.28, 1.3 + i * 3.65, 0.62, 1.75, -1, 1)
-  bridge(-14.1, 89, 5.5, 4)
   for (const x of [-16, 36]) {
     for (let j = 0; j < 5; j++) {
       box(x, 88, 0.31 + j * 3.65, 3.1, 2, 0.18, 'c7c2b4')
