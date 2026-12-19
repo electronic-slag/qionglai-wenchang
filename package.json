@@ -1,0 +1,9 @@
+{
+ "name":"qionglai-wenchang",
+ "version":"1.0.0",
+ "private":true,
+ "type":"module",
+ "scripts":{"build":"node bundle.cjs"},
+ "dependencies":{"three":"0.179.1"},
+ "devDependencies":{"esbuild":"0.28.2"}
+}

@@ -1,0 +1,444 @@
+import * as T from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { contactShadows } from './occlusion.js'
+import { campus } from './site.js'
+const $ = (s) => document.querySelector(s),
+  $$ = (s) => [...document.querySelectorAll(s)],
+  V = T.Vector3,
+  PI = Math.PI
+const anchors = ['gate', 'courtyard', 'north', 'heshan', 'field', 'gym', 'dining', 'campus']
+const requestedSpot = () => Math.max(0, anchors.indexOf(location.hash.slice(1)))
+const spots = [
+  ['南校门', '永丰路上的灰石门柱与金色校名', [13.6, 1.76, -8.96], [14.9, 3.65, 16], 61],
+  ['一号楼', '五层回廊与庭院景石', [9.45, 2.61, 18.75], [9.16, 7.32, 63], 49],
+  ['北校区', '草坪尽头的红色弧墙', [15.3, 2.17, -74], [-2.9, 5.65, -154], 45],
+  ['鹤山故园', '北门台阶前的石刻与花台', [9.6, 2.21, 9.5], [10.1, 5.14, -18], 39],
+  ['运动场', '塑胶跑道与双色草坪', [-309, 39, 110], [-147, 7, 137], 49],
+  ['体育馆', '蓝色屋顶与双侧楼梯', [-149, 1.65, 78], [-94, 8.12, 145], 39],
+  ['食堂', '玻璃圆角与挑檐下的二层外廊', [40.4, 2.32, -22.4], [64, 4.53, -49], 46],
+  ['全景', '隔路相望的南北校区', [326, 345, 222], [-63, 1, 14], 43],
+]
+const cam = new T.PerspectiveCamera(42, 1, 0.13, 1800),
+  scene = new T.Scene(),
+  clock = () => performance.now(),
+  canvas = $('canvas')
+let render,
+  renderer,
+  controls,
+  sun,
+  hemi,
+  sky,
+  model,
+  current = 0,
+  walk = false,
+  anim = null,
+  drag = null,
+  night = false,
+  dirty = true,
+  keys = {},
+  prev = 0
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+  ratio = () => innerWidth / innerHeight
+const up = new V(0, 1, 0)
+const fog = new T.FogExp2(0xe6f1f9, 0.00063)
+function lights() {
+  scene.fog = fog
+  sky = new T.Mesh(
+    new T.SphereGeometry(1200, 42, 28),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      fog: false,
+      uniforms: { late: { value: 0 } },
+      vertexShader:
+        'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `varying vec3 dir;uniform float late;
+   float rnd(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rnd(i),rnd(i+vec2(1,0)),f.x),mix(rnd(i+vec2(0,1)),rnd(i+vec2(1,1)),f.x),f.y);}
+   void main(){vec3 v=normalize(dir);float h=max(v.y,0.);
+    vec3 bot=mix(vec3(.86,.933,.971),vec3(1.,.77,.57),late);
+    vec3 top=mix(vec3(.22,.54,.82),vec3(.25,.38,.59),late);
+    vec3 co=mix(bot,top,smoothstep(0.,1.,pow(h,.55)));
+    vec2 p=v.xz/(h+.042)*2.6;float f=.55*n(p)+.23*n(p*2.3)+.13*n(p*5.)+.08*n(p*13.);
+    co=mix(co,mix(vec3(1.),vec3(1.,.83,.66),late),smoothstep(.52,.81,f)*smoothstep(.01,.28,h)*.66);
+    co=mix(co,mix(vec3(.76,.801,.81),vec3(.68,.596,.521),late),smoothstep(0.,.19,-v.y));
+    gl_FragColor=vec4(pow(co,vec3(1.74)),1.);
+    #include <colorspace_fragment>
+    }`,
+    }),
+  )
+  sky.renderOrder = -99
+  scene.add(sky)
+  hemi = new T.HemisphereLight()
+  sun = new T.DirectionalLight()
+  scene.add(hemi, sun, sun.target)
+  sun.castShadow = true
+  const size = Math.min(renderer.capabilities.maxTextureSize, innerWidth < 700 ? 2048 : 4096)
+  sun.shadow.mapSize.set(size, size)
+  sun.shadow.camera.near = 1
+  sun.shadow.camera.far = 1350
+  sun.shadow.normalBias = 0.022
+  sun.shadow.bias = -0.000028
+  lighting()
+}
+function lighting() {
+  const back = current === 2 || current === 3 || current === 7 || current === 6
+  hemi.color.set(night ? 0xffe0d3 : 0xd1e2ff)
+  hemi.groundColor.set(night ? 0xc39989 : 0xdcc4ac)
+  hemi.intensity = night ? 1.57 : 1.72
+  sun.color.set(night ? 0xffb164 : 0xfff6e8)
+  sun.intensity = night ? 3.76 : 3.56
+  fog.color.set(night ? 0xfad3ac : 0xe7f1f5)
+  sky.material.uniforms.late.value = +night
+  lightDir.set(night ? -418 : current === 1 ? 454 : 347, night ? 167 : 431, back ? 356 : -297)
+  focusShadow()
+}
+let lastShadow = new V(999, 999, 999),
+  lastSpan = 0
+const lightDir = new V()
+function focusShadow() {
+  if (!sun || !controls) return
+  const tgt = walk ? cam.position : controls.target,
+    dist = cam.position.distanceTo(tgt)
+  const span = walk ? 89 : dist < 85 ? 93 : dist < 190 ? 165 : 380
+  const ctr = walk ? cam.position.clone().addScaledVector(cam.getWorldDirection(new V()), 31) : tgt.clone()
+  ctr.y = 0
+  sun.target.position.copy(ctr)
+  sun.position.copy(ctr).add(lightDir)
+  Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span })
+  sun.shadow.camera.updateProjectionMatrix()
+  lastShadow.copy(ctr)
+  lastSpan = span
+  renderer.shadowMap.needsUpdate = true
+  dirty = true
+}
+function targetPose(i) {
+  const a = spots[i],
+    eye = new V(...a[2]),
+    at = new V(...a[3])
+  let fov = a[4]
+  if (ratio() < 1.3) {
+    let r = clamp(1.3 / ratio(), 1, 3.2)
+    if (i === 7 && r > 1.62) {
+      eye.set(-132, 511, 376)
+      at.set(-68, 0, 56)
+    }
+    if (i === 7 || i === 4)
+      eye
+        .sub(at)
+        .multiplyScalar(1 + (r - 1) * (i === 7 && r > 1.62 ? 0.58 : 0.72))
+        .add(at)
+    else fov = Math.min(83, fov * Math.pow(r, 0.76))
+    if (i === 0) at.x -= Math.min(3.3, (r - 1) * 1.77)
+  }
+  return { eye, at, fov }
+}
+function choose(i, instant = false) {
+  if (walk) setWalk(false)
+  current = i
+  const target = targetPose(i)
+  $$('#places button').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)))
+  $('#current').textContent = spots[i][0]
+  $('#caption').textContent = spots[i][1]
+  const dist = target.eye.distanceTo(cam.position)
+  const a = cam.getWorldDirection(new V()),
+    b = target.at.clone().sub(target.eye).normalize()
+  const yaw = Math.atan2(a.x, a.z),
+    dy = Math.atan2(b.x, b.z) - yaw
+  anim = {
+    reverse: a.dot(b) < -0.48,
+    yaw,
+    sweep: Math.atan2(Math.sin(dy), Math.cos(dy)),
+    pitch: Math.asin(a.y),
+    endPitch: Math.asin(b.y),
+    from: cam.position.clone(),
+    at: controls.target.clone(),
+    fov: cam.fov,
+    to: target,
+    t: clock(),
+    len: instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : clamp(900 + dist * 3, 1040, 2000),
+    hop: dist > 48 ? Math.min(130, dist * 0.46) : 0,
+  }
+  controls.enabled = false
+  if (instant) travel(clock() + 5)
+  dirty = true
+}
+function travel(now) {
+  const f = anim,
+    t = clamp((now - f.t) / f.len, 0, 1),
+    s = t * t * (3 - 2 * t)
+  cam.position.lerpVectors(f.from, f.to.eye, s)
+  cam.position.y += f.hop * Math.sin(PI * s)
+  if (f.reverse) {
+    const yaw = f.yaw + f.sweep * s,
+      pitch = f.pitch + (f.endPitch - f.pitch) * s
+    const look = new V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
+    const d = f.from.distanceTo(f.at) * (1 - s) + f.to.eye.distanceTo(f.to.at) * s
+    controls.target.copy(cam.position).addScaledVector(look, d)
+    controls.target.y -= f.hop * Math.sin(PI * s)
+  } else controls.target.lerpVectors(f.at, f.to.at, s)
+  cam.fov = f.fov + (f.to.fov - f.fov) * s
+  cam.updateProjectionMatrix()
+  cam.lookAt(controls.target)
+  dirty = true
+  if (t >= 1) {
+    anim = null
+    controls.enabled = true
+    controls.update()
+    lighting()
+  }
+}
+function walkMove(forward, side) {
+  const v = cam.getWorldDirection(new V())
+  v.y = 0
+  v.normalize()
+  cam.position.addScaledVector(v, forward).addScaledVector(v.cross(up), side)
+  cam.position.y = 1.78
+  cam.position.x = clamp(cam.position.x, -227, 97)
+  cam.position.z = clamp(cam.position.z, -218, 231)
+  dirty = true
+}
+function setWalk(on) {
+  if (on === walk) return
+  anim = null
+  walk = on
+  controls.enabled = !on
+  document.body.classList.toggle('walking', on)
+  $('#walk').setAttribute('aria-pressed', String(on))
+  $('#walk span').textContent = on ? '退出步行' : '步行'
+  if (on) {
+    if (cam.position.y > 20) {
+      if (current === 4) cam.position.set(-200, 1.78, 97)
+      else cam.position.set(10, 1.78, -5)
+    }
+    const v = cam.getWorldDirection(new V())
+    if (current === 7) v.set(0, 0, 1)
+    if (current === 0 && cam.position.z < 4 && Math.abs(cam.position.x - 12) < 3)
+      v.set(10 - cam.position.x, 0, 12 - cam.position.z)
+    if (current === 4) v.set(0.85, 0, 0.54)
+    cam.position.y = 1.78
+    v.y = 0
+    v.normalize()
+    cam.lookAt(v.add(cam.position))
+    cam.fov = 67
+    cam.updateProjectionMatrix()
+  } else {
+    keys = {}
+    drag = null
+    controls.target.copy(cam.position).addScaledVector(cam.getWorldDirection(new V()), 15)
+    controls.target.y = Math.max(0.2, controls.target.y)
+    controls.update()
+  }
+  focusShadow()
+  dirty = true
+}
+function gaze(dx, dy) {
+  const e = new T.Euler().setFromQuaternion(cam.quaternion, 'YXZ')
+  e.y -= dx * 0.0038
+  e.x = clamp(e.x - dy * 0.0038, -1.43, 1.43)
+  e.z = 0
+  cam.quaternion.setFromEuler(e)
+  dirty = true
+}
+function changeZoom(mult) {
+  if (walk) {
+    walkMove(mult < 1 ? 2 : -2, 0)
+    return
+  }
+  if (anim) return
+  cam.position.sub(controls.target).multiplyScalar(mult).add(controls.target)
+  controls.update()
+  focusShadow()
+}
+function stop() {
+  if (!anim) return
+  anim = null
+  controls.enabled = true
+  controls.update()
+  focusShadow()
+}
+function setup() {
+  spots.forEach(([label], i) => {
+    const btn = document.createElement('button')
+    btn.innerText = label
+    btn.onclick = () => {
+      if (location.protocol === 'https:' && location.hash !== '#export') {
+        history.replaceState(null, '', '#' + anchors[i])
+      }
+      choose(i)
+    }
+    $('#places').append(btn)
+  })
+  $('#sun').onclick = () => {
+    night = !night
+    lighting()
+    $('#sun span').innerText = night ? '日光' : '夕照'
+    $('#sun').setAttribute('aria-pressed', String(night))
+  }
+  $('#walk').onclick = () => setWalk(!walk)
+  $('#reset').onclick = () => choose(current)
+  $('#plus').onclick = () => changeZoom(0.77)
+  $('#minus').onclick = () => changeZoom(1.3)
+  $('#info').onclick = () => {
+    $('dialog').showModal()
+    keys = {}
+  }
+  $('#close').onclick = () => $('dialog').close()
+  $('dialog').onclick = (e) => {
+    if (e.target === $('dialog')) e.target.close()
+  }
+  window.addEventListener('keydown', (e) => {
+    if ($('dialog').open) return
+    if (e.key === 'Escape') setWalk(false)
+    if (e.code === 'KeyH' && !e.repeat) document.body.classList.toggle('clean')
+    if (e.code === 'KeyR') choose(current)
+    if (e.code === 'KeyF' && !e.repeat) setWalk(!walk)
+    if (/^(Key[WASD]|Arrow)/.test(e.code)) {
+      e.preventDefault()
+      if (!walk) setWalk(true)
+      keys[e.code] = true
+    }
+  })
+  window.addEventListener('keyup', (e) => (keys[e.code] = false))
+  window.addEventListener('blur', () => {
+    keys = {}
+    drag = null
+  })
+  canvas.addEventListener(
+    'pointerdown',
+    (e) => {
+      stop()
+      if (walk) {
+        canvas.setPointerCapture(e.pointerId)
+        drag = { x: e.clientX, y: e.clientY }
+      }
+    },
+    true,
+  )
+  canvas.addEventListener('pointermove', (e) => {
+    if (!walk || !drag) return
+    gaze(e.clientX - drag.x, e.clientY - drag.y)
+    drag = { x: e.clientX, y: e.clientY }
+  })
+  canvas.addEventListener('pointerup', () => (drag = null))
+  canvas.addEventListener('pointercancel', () => (drag = null))
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      stop()
+      if (walk) {
+        e.preventDefault()
+        walkMove(-Math.sign(e.deltaY) * 0.91, 0)
+      }
+    },
+    { capture: true, passive: false },
+  )
+  for (const b of $$('#pad button')) {
+    b.onpointerdown = (e) => {
+      e.preventDefault()
+      b.setPointerCapture(e.pointerId)
+      keys[b.dataset.key] = true
+    }
+    b.onlostpointercapture = b.onpointerup = b.onpointercancel = () => (keys[b.dataset.key] = false)
+  }
+  window.addEventListener('resize', () => {
+    resize()
+    if (!walk) choose(current, true)
+    dirty = true
+  })
+}
+function resize() {
+  renderer.setPixelRatio(
+    Math.min(2, devicePixelRatio, Math.max(1, Math.sqrt(3320000 / (innerWidth * innerHeight)))),
+  )
+  renderer.setSize(innerWidth, innerHeight, false)
+  cam.aspect = ratio()
+  cam.updateProjectionMatrix()
+}
+function tick(now) {
+  requestAnimationFrame(tick)
+  const dt = clamp((now - prev) / 1000, 0, 0.065)
+  prev = now
+  if (anim) travel(now)
+  else if (walk) {
+    const fw = !!(keys.KeyW || keys.ArrowUp) - !!(keys.KeyS || keys.ArrowDown),
+      sd = !!(keys.KeyD || keys.ArrowRight) - !!(keys.KeyA || keys.ArrowLeft)
+    if (fw || sd) walkMove(dt * fw * 6.5, dt * sd * 6.5)
+  } else if (controls.update()) dirty = true
+  if (!dirty) return
+  if (cam.position.y < 0.55) cam.position.y = 0.55
+  if (!anim && !walk && controls.target.distanceTo(lastShadow) > lastSpan * 0.63) focusShadow()
+  if (walk && cam.position.distanceTo(lastShadow) > 55) focusShadow()
+  // Raise the near clip at altitude to keep painted lines and turf layers distinct.
+  const near = clamp(cam.position.y * 0.081, 0.15, 48)
+  if (cam.near !== near) {
+    cam.near = near
+    cam.updateProjectionMatrix()
+  }
+  fog.density = 0.00016 + 0.00118 / (1 + (cam.position.y / 66) ** 2)
+  sky.position.copy(cam.position)
+  render(scene, cam)
+  dirty = false
+}
+async function start() {
+  await document.fonts.load('140px Ma')
+  renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' })
+  const desktop = matchMedia('(pointer:fine)').matches && innerWidth > 700
+  render = desktop ? contactShadows(renderer) : (s, c) => renderer.render(s, c)
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.type = T.PCFSoftShadowMap
+  resize()
+  controls = new OrbitControls(cam, canvas)
+  controls.enableDamping = true
+  controls.dampingFactor = 0.14
+  controls.maxPolarAngle = PI * 0.57
+  controls.minDistance = 0.45
+  controls.maxDistance = 1650
+  controls.zoomToCursor = true
+  controls.addEventListener('change', () => (dirty = true))
+  controls.addEventListener('end', () => {
+    if (!walk) focusShadow()
+  })
+  lights()
+  model = campus()
+  scene.add(model)
+  setup()
+  choose(requestedSpot(), true)
+  window.addEventListener('hashchange', () => choose(requestedSpot()))
+  tick(clock())
+  $('#loader').hidden = true
+  document.documentElement.dataset.ready = 'true'
+  if (location.hash === '#export')
+    window.exportCampus = async () => {
+      const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js')
+      const copy = model.clone(),
+        mats = new Map()
+      for (const child of copy.children) {
+        const m = child.material
+        if (!m.isMeshLambertMaterial) continue
+        if (!mats.has(m))
+          mats.set(
+            m,
+            new T.MeshStandardMaterial({
+              name: m.name,
+              vertexColors: true,
+              side: m.side,
+              map: m.map,
+              alphaTest: m.alphaTest,
+              roughness: m.name === 'glass' ? 0.3 : 0.91,
+            }),
+          )
+        child.material = mats.get(m)
+      }
+      const buf = await new GLTFExporter().parseAsync(copy, { binary: true, onlyVisible: true })
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(new Blob([buf]))
+      link.download = 'wenchang.glb'
+      link.click()
+    }
+}
+start().catch((e) => {
+  console.error(e)
+  $('#loader').innerText = '加载失败，请使用支持 WebGL 2 的浏览器打开。'
+})
