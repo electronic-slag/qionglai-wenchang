@@ -2,6 +2,16 @@
 
 [编辑校园](https://electronic-slag.github.io/qionglai-wenchang/#edit)　·　[打开三维校园](https://electronic-slag.github.io/qionglai-wenchang/)　·　[下载离线网页、GLB 模型和 36 秒视频](https://github.com/electronic-slag/qionglai-wenchang/releases/latest)
 
+## 体育馆 · 1.4
+
+[![从田径场看体育馆正面和山墙的三维复原图](docs/gym.jpg)](https://electronic-slag.github.io/qionglai-wenchang/#gym)
+
+[从跑道看体育馆](https://electronic-slag.github.io/qionglai-wenchang/#gym)。拖动视角可以看到两侧外楼梯、架空门廊和侧墙的三扇绿色菱形窗。点「编辑」会选中整座体育馆。
+
+根据跑道实景、校园航拍和校方体育活动照片，将旧版的圆弧顶改为蓝色折坡屋顶。两端的银灰色檐板沿坡折起，中间留出台阶状凹口。球场一侧有七组长窗，金字门头下方是银色圆柱、二楼外廊和红色方柱。保留原有基址，主体墙面按约 43.5 米 × 30 米建模，檐板最高处约 19.8 米。高度、坡度、楼梯级数和背面均为估算，外楼梯仅用于展示。
+
+如果本机方案已调整过体育馆，网页会保留原方案中的位置、尺寸和颜色。可选中体育馆后点「重置当前物体」查看新版初始比例，再点撤销恢复自己的设置。
+
 ## 编辑校园
 
 [![编辑器的航拍视角，已选中粉色教学楼](docs/editor.jpg)](https://electronic-slag.github.io/qionglai-wenchang/#edit)
@@ -48,7 +58,7 @@
 | 校方公开资料 | 复原时观察的细节 |
 | --- | --- |
 | [2019 年校园介绍](http://www.qlwczx.com/h-nd-845.html) | 一号楼五层回廊、不对称的两翼、景石花台、北校区弧形立面、食堂、体育馆和南门 |
-| [2022 年体育社团活动](http://www.qlwczx.com/h-nd-1348.html) | 运动场地和球架的色彩及尺度关系 |
+| [2022 年体育社团活动](http://www.qlwczx.com/h-nd-1348.html) | 体育馆正面、门头图案、外廊和双侧阶梯，运动场地和球架的色彩及尺度关系 |
 | [2024 年学校介绍](http://www.qlwczx.com/h-nd-1595.html) | 南北校区、400 米塑胶跑道、双色草坪、校训和办学理念 |
 | [2025 年招生简章](http://www.qlwczx.com/h-nd-1688.html) | 南门内侧石刻、两侧台阶、运动场旁教学楼和主席台 |
 | [2026 年招聘公告](http://www.qlwczx.com/h-nd-1772.html) | 门柱、蓝色门牌、校名、门内景石和绿化的前后关系 |
@@ -71,7 +81,7 @@ npm test
 npm run build
 ```
 
-浏览器打开 `docs/index.html` 即可。GitHub Pages 从 `main` 分支的 `/docs` 发布。模型按场景拆分在 `src/entrance.js`、`academic.js`、`west.js`、`lane.js`、`sports.js`、`site.js`、`courtyard.js` 和 `garden.js`。几何构件的坐标参数依次为东西方向、南北方向、高度。
+浏览器打开 `docs/index.html` 即可。GitHub Pages 从 `main` 分支的 `/docs` 发布。模型按场景拆分在 `src/entrance.js`、`academic.js`、`west.js`、`lane.js`、`sports.js`、`gym.js`、`site.js`、`courtyard.js` 和 `garden.js`。几何构件的坐标参数依次为东西方向、南北方向、高度。
 
 从「编辑」打开「方案」，点击「导出三维模型」即可导出当前布局。GLB 包含几何、顶点色、树叶和标牌贴图。网页中的天空、灯光、相机及程序材质效果由浏览器实时计算。
 

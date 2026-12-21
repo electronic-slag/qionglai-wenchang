@@ -32,7 +32,7 @@ const spots = [
   ['北校区', '草坪尽头的红色弧墙', [15.3, 2.17 + drop, -74], [-2.9, 5.65 + drop, -154], 45],
   ['鹤山故园', '从中庭回看石碑背面与南校门', [9.38, 3.09, 59.86], [9.1, 3.92, 39], 60],
   ['运动场', '塑胶跑道与双色草坪', [-309, 39, 110], [-147, 7, 137], 49],
-  ['体育馆', '蓝色屋顶与双侧楼梯', [-149, 1.65, 78], [-94, 8.12, 145], 39],
+  ['体育馆', '从跑道看蓝色折坡屋顶与双侧阶梯', [-185, 1.8, 49], [-92.5, 9.92, 146], 19.15],
   ['食堂', '玻璃圆角与挑檐下的二层外廊', [40.4, 2.32 + drop, -22.4], [64, 4.53 + drop, -49], 46],
   ['全景', '隔路相望的南北校区', [326, 345, 222], [-63, 1, 14], 43],
   ['中庭水池', '下台阶后，水池中央的假山', [21.85, 7.56, 52.14], [9, 1.38, 67], 49],
@@ -115,7 +115,11 @@ function lighting() {
   sun.intensity = night ? 3.76 : 3.56
   fog.color.set(night ? 0xfad3ac : 0xe7f1f5)
   sky.material.uniforms.late.value = +night
-  lightDir.set(night ? -418 : current === 1 ? 454 : 347, night ? 167 : 431, back ? 356 : -297)
+  lightDir.set(
+    night ? -418 : current === 1 ? 454 : current === 5 ? -271 : 347,
+    night ? 167 : 431,
+    back ? 356 : -297,
+  )
   focusShadow()
 }
 let lastShadow = new V(999, 999, 999),
@@ -142,7 +146,10 @@ function targetPose(i) {
     eye = new V(...a[2]),
     at = new V(...a[3])
   let fov = a[4]
-  if (i === 10 && ratio() < 1.3) {
+  if (i === 5) {
+    // Frame both stepped gables and the whole terrace in a narrow viewport.
+    fov = (2 * Math.atan(Math.tan((fov * PI) / 360) * Math.max(1, 1.49 / ratio())) * 180) / PI
+  } else if (i === 10 && ratio() < 1.3) {
     // Keep both roofs and both parking rows in the portrait crop.
     eye.set(-32, 75, -21)
     at.set(-46, 0, 57)

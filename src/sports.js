@@ -1,23 +1,6 @@
-import {
-  part,
-  P,
-  PI,
-  cos,
-  sin,
-  rand,
-  pick,
-  face,
-  box,
-  rod,
-  rect,
-  line,
-  ring,
-  sign,
-  local,
-  section,
-} from './kit.js'
-import { fenceBay, windowBay } from './academic.js'
-import { tree, ao, bush } from './garden.js'
+import { part, P, PI, cos, sin, rand, face, box, rod, rect, ring, sign, local, section } from './kit.js'
+import { gym } from './gym.js'
+import { tree, bush } from './garden.js'
 function flag() {
   const w = 2.76,
     h = 1.84,
@@ -121,100 +104,6 @@ function court(x, z) {
   rect(x, z, 0.168, 15, 0.11, chalk)
   ring(x, z, 0.168, 1.8, 0.1, chalk)
 }
-function gym() {
-  const pearl = 'f0dacf',
-    turq = '527565',
-    roof = 'c3cdd1',
-    glass = '35534c'
-  box(0, 0, 0.12, 43.5, 30, 14.33, pearl, 'plaster', 0.84)
-  for (const s of [1, -1]) {
-    // Long facade, facing the outdoor courts
-    for (let x = -18; x <= 18; x += 6) {
-      windowBay(x, s * 15.08, 8.18, 5.71, 2.32, s, 6)
-      box(x, s * 15.06, 10.96, 5.72, 0.18, 2.15, '27363a')
-      if (Math.abs(x) < 15) windowBay(x, s * 15.06, 3.96, 2.24, 2.32, s, 2)
-      windowBay(x, s * 15.06, 0.58, 1.66, 1.85, s, 2)
-      box(x - 2.91, s * 15.2, 0.23, 0.48, 0.51, 13.64, 'c6b99e')
-    }
-    box(0, s * 15.1, 13.1, 44.38, 1.13, 0.57, '9e927d')
-    local(21.79 * s, 0, (-PI / 2) * s, () => {
-      for (const j of [-1, 1]) {
-        box(j * 10, 0, 0.37, 7.26, 0.28, 0.48, 'ae997c')
-        box(j * 10, 0, 8.63, 7.22, 0.2, 1.2, '8c9188')
-        box(0, 0, 10.07, 28, 0.23, 0.32, 'ad967a')
-      }
-      for (const [x, y, r] of [
-        [0, 13.04, 2.76],
-        [-9, 4.79, 1.38],
-        [9, 4.79, 1.38],
-      ]) {
-        const at = (u, v) => P(u, 0.22, v)
-        face(at(x - r, y), at(x, y - r), at(x + r, y), at(x, y + r), turq)
-        box(x, 0.26, y - r * 0.41, r * 0.82, 0.19, r * 0.82, 'dedcc4')
-      }
-      for (let k = -1; k <= 1; k++) box(k * 3, 0.1, 0.19, 2.74, 0.16, 3.3, '9d9581')
-      box(0, 0.67, 3.27, 10.5, 1.57, 0.37, pearl)
-    })
-  }
-  // Segmented blue barrel roof and folded metal fascia
-  for (let i = 0; i < 18; i++) {
-    const a = -15.92 + 1.77 * i,
-      b = a + 1.77,
-      Y = (z) => 13.62 + 3.85 * (1 - (z / 16) ** 2)
-    face(
-      P(-22.47, b, Y(b)),
-      P(22.47, b, Y(b)),
-      P(22.47, a, Y(a)),
-      P(-22.47, a, Y(a)),
-      i === 4 || i === 13 ? 'bda79a' : i % 2 ? 'a5c2cd' : 'b7ccd3',
-      'roof',
-    )
-    for (let k of [-1, 1]) {
-      let x = k * 22.49
-      face(P(x, a, Y(a) - 2.49), P(x, b, Y(b) - 2.49), P(x, b, Y(b)), P(x, a, Y(a)), roof, 'two')
-      rod(x, a, Y(a) - 2.47, x, a, Y(a), 0.043, '8d999e')
-    }
-  }
-  box(0, 0, 17.33, 43.4, 2.32, 0.67, '77abc3')
-  box(0, 0, 18, 43.53, 2.5, 0.14, '91cce0')
-  for (let x = -21; x <= 21; x += 2)
-    for (let i = 0; i < 12; i++) {
-      const a = (i - 6) * 2.64,
-        b = a + 2.64,
-        y = (z) => 13.68 + 3.85 * (1 - (z / 16) ** 2)
-      rod(x, a, y(a), x, b, y(b), 0.043, '899fa8', 'paint', 4)
-    }
-  for (let s of [1, -1]) {
-    box(0, 15.76 * s, 13.13, 44.66, 0.52, 1.44, roof)
-    for (let i = -21; i <= 21; i += 2) box(i, 16.04 * s, 13.17, 0.05, 0.05, 1.4, '809399')
-  }
-  box(0, -17.11, 3.57, 18, 4.58, 0.43, pearl)
-  fenceBay(0, -19.39, 4.02, 17.9, 1.12, '595854', 72)
-  for (let k of [-1, 1]) {
-    rod(8 * k, -18.65, 0.23, 8 * k, -18.65, 12.64, 0.265, 'dddcd4')
-    for (let i = 0; i < 23; i++) box((9.22 + i * 0.32) * k, -17, 0.19, 0.33, 3.75, (23 - i) * 0.163, pearl)
-    for (let j of [-1, 1]) {
-      rod(9.06 * k, -17 + j * 1.8, 5, 16.42 * k, -17 + j * 1.8, 1.2, 0.054, '55565a')
-      for (let i = 0; i <= 22; i++)
-        rod(
-          (9.22 + i * 0.32) * k,
-          -17 + j * 1.8,
-          4 - i * 0.165,
-          (9.22 + i * 0.32) * k,
-          -17 + j * 1.8,
-          4.92 - i * 0.165,
-          0.035,
-          '66656a',
-        )
-    }
-  }
-  box(0, -17.37, 12.64, 19.42, 5.26, 2.22, 'c4c4bf')
-  box(0, -17.37, 14.86, 19.61, 5.35, 0.23, '84bbce')
-  for (let i = -9; i <= 9; i += 1.5) box(i, -20.04, 12.64, 0.04, 0.036, 2.25, '9a9d98')
-  sign('体 育 馆', 0, -20.09, 12.76, 11, 1.91, 'bd8d2f', -1)
-  for (let i of [-1, 1]) for (let j = 0; j < 3; j++) box(8 * i, -20.09, 13 + j * 0.62, 1.84, 0.13, 0.13, 'bd8d2f')
-  ao(0, 0, 68, 48, 0.11)
-}
 export function sports() {
   section('Athletics • 400 m')
   part('track', '田径场', '场地')
@@ -257,11 +146,11 @@ export function sports() {
     flag()
   })
   section('Athletics • 400 m')
-  for (const x of [-14.3, -4.35, 3.9, 14.6])
-    local(-92, 147, -0.21, () => tree(x, -21.4, 5.5 + rand() * 1.4, 1.86, false, 0.16))
+  for (const x of [-10.63, 3.3, 9.75, 23.1])
+    local(-92, 147, -0.21, () => tree(x, -22.25, 4.04 + rand() * 1.54, 1.31, false, 0.16))
   for (let z = 47; z < 234; z += 9) tree(-219, z, 6 + rand() * 2.3, 2.8, false, 0.08, true)
   for (let x = -209; x < -125; x += 8) tree(x, 228, 7 + rand() * 2.8, 3.34, false, 0.08, true)
   section('Gymnasium')
   part('gym', '体育馆')
-  local(-92, 147, -0.21, gym)
+  local(-92, 147, PI - 0.21, gym)
 }
